@@ -29,7 +29,7 @@ ASSERTJ=$(ls libs/assertj-core-*.jar | head -1)
 
 echo "=== run tests ==="
 java -jar "$JUNIT" execute \
-     --class-path "out:${ASSERTJ}" \
+     --class-path "out:${ASSERTJ}:$(ls libs/jackson-*.jar libs/snakeyaml-*.jar | tr '\n' ':')" \
      --scan-classpath=out \
      --disable-banner \
      --details=tree

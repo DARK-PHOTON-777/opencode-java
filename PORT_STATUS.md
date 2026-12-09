@@ -11,6 +11,7 @@ Diff against upstream at any time: `diff -r opencode/packages packages`.
 | `.devcontainer/` (JDK21 + bun + node + rg) | done |
 | `scripts/ci.sh` (compile + test, one command) | done |
 | `effect4j/` shim core (Exit/Tagged/Cause/Effect/Eff/Context/Layer/Option/Brand) | done (M0) — compiles `--release 21`, 5 smoke tests green |
+| `effect4j/provider` OpenAI-compatible SSE chat client (Sse, ChatTypes, ProviderError, OpenAiChatClient) | done (M1) — mock-server tests green; live Ollama test opt-in via `OLLAMA_BASE_URL`/`OLLAMA_MODEL` |
 | `effect4j` Schema / Stream / Ref | todo (added when a ported file first needs them) |
 | `effect4j/test` full `it.live` harness | todo (when porting upstream tests, M2+) |
 
