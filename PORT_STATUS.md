@@ -12,8 +12,13 @@ Diff against upstream at any time: `diff -r opencode/packages packages`.
 | `scripts/ci.sh` (compile + test, one command) | done |
 | `effect4j/` shim core (Exit/Tagged/Cause/Effect/Eff/Context/Layer/Option/Brand) | done (M0) — compiles `--release 21`, 5 smoke tests green |
 | `effect4j/provider` OpenAI-compatible SSE chat client (Sse, ChatTypes, ProviderError, OpenAiChatClient) | done (M1) — mock-server tests green; live Ollama test opt-in via `OLLAMA_BASE_URL`/`OLLAMA_MODEL` |
-| `effect4j` Schema / Stream / Ref | todo (added when a ported file first needs them) |
-| `effect4j/test` full `it.live` harness | todo (when porting upstream tests, M2+) |
+| `effect4j` Schema (Schema.java + schema/) | done (F1) — 47 tests |
+| `effect4j` Effect core v2 (Fiber, Scope, Layer memo, Cause reasons, Context.Service) | done (F2) — 90 tests |
+| `effect4j` Deferred/Queue/PubSub/Semaphore/Ref/Duration/DateTime/Redacted/Data/Clock | done (F2b) — 49 tests |
+| `effect4j` Stream (+ Sink) | done (F3) — 49 tests |
+| `effect4j/test` bun:test harness (Expect, T.live/run, Tmp, Mock, FakeClock) | done (F4) — 24 tests |
+
+Faithful-port plan: `port/CONVENTIONS.md`, tier manifest `port/tiers.json` (from `scripts/port-graph.py`).
 
 ## MVP vertical slice
 | Upstream file | Java file | Status |

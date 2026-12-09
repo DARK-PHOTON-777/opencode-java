@@ -69,11 +69,12 @@ public final class Eff {
         @SuppressWarnings("unchecked") // E is erased; Failed carries whatever was failed with
         public Exit<A, E> runExit(Context ctx) {
             try {
+                Fiber.checkpoint();
                 return Exit.succeed(withContext(ctx, body));
             } catch (Failed f) {
                 return Exit.fail((E) f.error());
             } catch (Throwable t) {
-                return Exit.die(t);
+                return Exit.die(defect(t));
             }
         }
 
@@ -109,8 +110,22 @@ public final class Eff {
         } catch (Failed f) {
             return Exit.fail((E) f.error());
         } catch (Throwable t) {
-            return Exit.die(t);
+            return Exit.die(defect(t));
         }
+    }
+
+    /// Runs `eff` with `ctx` bound as the current context, capturing any throw as an Exit.
+    public static <A, E> Exit<A, E> run(Effect<A, E> eff, Context ctx) {
+        return withContext(ctx, () -> Eff.<A, E>capture(() -> eff.runExit(ctx)));
+    }
+
+    /// Maps a throwable to the defect recorded in a Die: an InterruptedException on an
+    /// interrupt-requested fiber becomes Fiber.Interrupted.
+    static Throwable defect(Throwable t) {
+        if (t instanceof InterruptedException && Fiber.currentInterruptRequested()) {
+            return new Fiber.Interrupted(Fiber.currentId());
+        }
+        return t;
     }
 
     /// Converts any throwable into something throwable without a `throws` clause.
