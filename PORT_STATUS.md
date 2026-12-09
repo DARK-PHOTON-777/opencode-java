@@ -21,8 +21,9 @@ Diff against upstream at any time: `diff -r opencode/packages packages`.
 | `packages/ai/src/loop.ts` | `packages/ai/src/Loop.java` | done (M2, reduced MVP on ChatTypes) |
 | `packages/ai/src/tool-runtime.ts` | `packages/ai/src/ToolRuntime.java` | done (M2, reduced MVP on ChatTypes) |
 | `packages/ai/src/tool.ts` | `packages/ai/src/Tool.java` | done (M2, reduced MVP on ChatTypes) |
-| `packages/core/src/tool/read-filesystem.ts` | `packages/core/src/tool/ReadFilesystem.java` | todo (M3) |
-| `packages/core/src/tool/runtime.ts` | `packages/core/src/tool/Runtime.java` | todo (M3) |
+| `packages/core/src/tool/read-filesystem.ts` | `packages/core/src/tool/ReadFilesystem.java` | done (M3; whole-file read, no media) |
+| `packages/core/src/tool/runtime.ts` | `packages/core/src/tool/Runtime.java` | done (M3; builtins registry) |
+| write/edit/grep/glob/bash (no 1:1 upstream file) | `WriteTool`, `EditTool`, `SearchTool`, `ShellTool` | done (M3) |
 | `packages/core/src/skill.ts` | `packages/core/src/Skill.java` | todo (M4) |
 | config loader (slim) | `packages/core/src/Config.java` | todo (M5) |
 | CLI entry + REPL | `packages/cli/src/Main.java` | todo (M5) |
