@@ -25,8 +25,8 @@ Diff against upstream at any time: `diff -r opencode/packages packages`.
 | `packages/core/src/tool/runtime.ts` | `packages/core/src/tool/Runtime.java` | done (M3; builtins registry) |
 | write/edit/grep/glob/bash (no 1:1 upstream file) | `WriteTool`, `EditTool`, `SearchTool`, `ShellTool` | done (M3) |
 | `packages/core/src/skill.ts` | `packages/core/src/Skill.java` (+ `SkillScanner`, `tool/SkillTool`) | done (M4; reduced: no bus/permissions/MCP/URL sources) |
-| config loader (slim) | `packages/core/src/Config.java` | todo (M5) |
-| CLI entry + REPL | `packages/cli/src/Main.java` | todo (M5) |
+| config loader (slim) | `packages/core/src/Config.java` | done (M5; JSONC, 3-layer merge, {env:}/{file:}) |
+| CLI entry + REPL | `packages/cli/src/Main.java` | done (M5; mock-server e2e green; real-model run pending) |
 
 > Filename exceptions (Java identifier rules): upstream `kebab-case.ts` →
 > `PascalCase.java` in the **same directory**. Recorded per row above.
