@@ -76,3 +76,39 @@ for k in out["tiers"]: out["tiers"][k].sort(key=lambda x: x["file"])
 for k in sorted(out["tiers"]):
     ls = sum(x["lines"] for x in out["tiers"][k]); print(f"tier {k}: {len(out['tiers'][k])} files, {ls} lines")
 print("test files:", {p: len(v) for p, v in tests.items()})
+
+# ---- batches: split each tier into agent-sized groups (by package/dir, <= BATCH_LINES) and assign tests ----
+BATCH_LINES = 1400; BATCH_FILES = 14
+test_files = []
+for p in PK:
+    for d in ("test", "src"):
+        for f in (up/p/d).rglob("*.test.ts"):
+            if "node_modules" not in f.parts: test_files.append(f)
+src_tier = {rel(f): tier[comp[f]] for f in files}
+def test_subject_tier(tf):
+    best = -1; best_src = None
+    for m in imp.finditer(tf.read_text(errors="ignore")):
+        r = resolve(tf, m.group(1))
+        if r and src_tier[rel(r)] >= best: best, best_src = src_tier[rel(r)], rel(r)
+    return best, best_src
+batches = []
+for k in sorted(out["tiers"]):
+    items = sorted(out["tiers"][k], key=lambda x: x["file"])
+    cur = []; n = 0
+    for it in items:
+        d = str(pathlib.Path(it["file"]).parent)
+        if cur and (n + it["lines"] > BATCH_LINES or len(cur) >= BATCH_FILES):
+            batches.append({"tier": k, "src": cur, "tests": []}); cur = []; n = 0
+        cur.append(it["file"]); n += it["lines"]
+    if cur: batches.append({"tier": k, "src": cur, "tests": []})
+where = {s: b for b in batches for s in b["src"]}
+orphan = []
+for tf in test_files:
+    t_, s_ = test_subject_tier(tf)
+    if s_ is None: orphan.append(rel(tf)); continue
+    where[s_]["tests"].append(rel(tf))
+for i, b in enumerate(batches): b["id"] = f"t{b['tier']}-{i:03d}"
+(root/"port/batches.json").write_text(json.dumps({"batches": batches, "testsWithoutSubject": orphan}, indent=1))
+print("batches:", len(batches), "tests assigned:", sum(len(b["tests"]) for b in batches), "orphan tests:", len(orphan))
+for b in batches[:12]:
+    print(b["id"], len(b["src"]), "src", len(b["tests"]), "tests", b["src"][0])
