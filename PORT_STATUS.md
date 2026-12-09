@@ -24,7 +24,7 @@ Diff against upstream at any time: `diff -r opencode/packages packages`.
 | `packages/core/src/tool/read-filesystem.ts` | `packages/core/src/tool/ReadFilesystem.java` | done (M3; whole-file read, no media) |
 | `packages/core/src/tool/runtime.ts` | `packages/core/src/tool/Runtime.java` | done (M3; builtins registry) |
 | write/edit/grep/glob/bash (no 1:1 upstream file) | `WriteTool`, `EditTool`, `SearchTool`, `ShellTool` | done (M3) |
-| `packages/core/src/skill.ts` | `packages/core/src/Skill.java` | todo (M4) |
+| `packages/core/src/skill.ts` | `packages/core/src/Skill.java` (+ `SkillScanner`, `tool/SkillTool`) | done (M4; reduced: no bus/permissions/MCP/URL sources) |
 | config loader (slim) | `packages/core/src/Config.java` | todo (M5) |
 | CLI entry + REPL | `packages/cli/src/Main.java` | todo (M5) |
 
