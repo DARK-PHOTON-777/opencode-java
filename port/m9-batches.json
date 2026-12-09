@@ -1,0 +1,368 @@
+{
+ "batches": [
+  {
+   "src": [
+    "ai/src/protocols/utils/partial-json.ts",
+    "ai/src/utils/provider-codes.ts",
+    "schema/src/config/compaction.ts",
+    "schema/src/config/formatter.ts",
+    "schema/src/config/lsp.ts",
+    "schema/src/config/media.ts",
+    "schema/src/config/plugin.ts",
+    "schema/src/config/reference.ts",
+    "schema/src/config/tool-output.ts",
+    "schema/src/config/warming.ts",
+    "schema/src/config/watcher.ts",
+    "schema/src/environment.ts",
+    "schema/src/file-diff.ts",
+    "schema/src/machine.ts",
+    "schema/src/mcp.ts",
+    "schema/src/model-compatibility.ts",
+    "schema/src/money.ts",
+    "schema/src/project-id.ts",
+    "schema/src/pty-ticket.ts",
+    "schema/src/question.ts",
+    "schema/src/session-error.ts",
+    "schema/src/session-id.ts",
+    "schema/src/vcs.ts",
+    "schema/src/workspace-id.ts"
+   ],
+   "tests": [
+    "ai/test/partial-json.test.ts",
+    "core/test/config/provider-options.test.ts",
+    "core/test/plugin/mcp-codemode-defaults.test.ts",
+    "core/test/util/git-executable.test.ts",
+    "schema/test/mcp.test.ts",
+    "core/test/effect/layer-node/compile-child.test.ts",
+    "core/test/effect/layer-node/layer-node.test.ts",
+    "schema/test/vcs.test.ts",
+    "schema/test/workspace-id.test.ts"
+   ],
+   "id": "m9a-0",
+   "tier": "1-12"
+  },
+  {
+   "src": [
+    "schema/src/config/mcp.ts",
+    "schema/src/location.ts",
+    "schema/src/permission-saved.ts",
+    "schema/src/event.ts",
+    "schema/src/artifact.ts",
+    "schema/src/command.ts",
+    "schema/src/credential.ts",
+    "schema/src/filesystem.ts",
+    "schema/src/form.ts",
+    "schema/src/permission.ts",
+    "schema/src/project.ts",
+    "schema/src/pty.ts",
+    "schema/src/reference.ts",
+    "schema/src/shell.ts",
+    "schema/src/skill.ts",
+    "schema/src/websearch.ts",
+    "schema/src/workspace-event.ts",
+    "schema/src/config/websearch.ts",
+    "schema/src/connection.ts",
+    "schema/src/prompt.ts",
+    "schema/src/workspace.ts",
+    "schema/src/worktree.ts"
+   ],
+   "tests": [
+    "core/test/effect/layer-node/layer-node-types.test.ts",
+    "core/test/app.test.ts",
+    "core/test/codemode-handoff-signal.test.ts",
+    "core/test/database-drizzle-transaction.test.ts",
+    "core/test/database-drizzle.test.ts",
+    "core/test/sqlite-interrupt.test.ts",
+    "core/test/storage-failure.test.ts",
+    "schema/test/compatibility.test.ts",
+    "schema/test/event.test.ts",
+    "core/test/effect/cross-spawn-spawner.test.ts",
+    "core/test/filesystem/filesystem.test.ts",
+    "core/test/logging.test.ts",
+    "core/test/util/fs-util.test.ts",
+    "core/test/effect/observability.test.ts",
+    "core/test/process/process.test.ts",
+    "core/test/util/effect-flock.test.ts",
+    "schema/test/credential-legacy.test.ts",
+    "schema/test/worktree.test.ts",
+    "util/src/bom.test.ts"
+   ],
+   "id": "m9a-1",
+   "tier": "1-12"
+  },
+  {
+   "src": [
+    "schema/src/integration.ts",
+    "schema/src/prompt-input.ts",
+    "schema/src/provider.ts",
+    "schema/src/agent.ts",
+    "schema/src/automation.ts",
+    "schema/src/model.ts",
+    "schema/src/session-event.ts",
+    "schema/src/session-fork.ts",
+    "schema/src/session-inbox.ts"
+   ],
+   "tests": [
+    "core/test/plugin/provider/claude-agent/language-model/convert.test.ts",
+    "core/test/plugin/provider/claude-agent/language-model/error.test.ts",
+    "core/test/plugin/provider/claude-agent/tools/tools.test.ts",
+    "schema/test/agent.test.ts",
+    "schema/test/automation.test.ts",
+    "schema/test/model.test.ts",
+    "schema/test/session-terminal.test.ts"
+   ],
+   "id": "m9a-2",
+   "tier": "1-12"
+  },
+  {
+   "src": [
+    "schema/src/session-message.ts",
+    "schema/src/session-revert.ts",
+    "schema/src/session.ts",
+    "schema/src/tool.ts",
+    "schema/src/config/model.ts",
+    "schema/src/config/provider.ts",
+    "schema/src/persistent-pty.ts",
+    "schema/src/rpc.ts",
+    "schema/src/session-context-usage.ts",
+    "schema/src/session-stats.ts",
+    "schema/src/session-transfer.ts",
+    "schema/src/config/agent.ts",
+    "schema/src/config/command.ts",
+    "schema/src/config/experimental.ts"
+   ],
+   "tests": [
+    "schema/test/session-cursor.test.ts",
+    "core/test/config/model.test.ts",
+    "schema/test/session-legacy.test.ts",
+    "schema/test/contract-hygiene.test.ts"
+   ],
+   "id": "m9a-3",
+   "tier": "1-12"
+  },
+  {
+   "src": [
+    "schema/src/config.ts",
+    "schema/src/index.ts"
+   ],
+   "tests": [
+    "core/test/plugin/provider/claude-agent/claude/accounts.test.ts",
+    "core/test/plugin/provider/claude-agent/claude/probe.test.ts",
+    "core/test/plugin/provider/claude-agent/claude/session.test.ts",
+    "schema/test/config.test.ts",
+    "schema/test/legacy-event.test.ts",
+    "schema/test/v1-isolation.test.ts",
+    "core/test/plugin/provider/claude-agent/claude/status.test.ts",
+    "schema/test/event-manifest.test.ts",
+    "schema/test/session-error.test.ts"
+   ],
+   "id": "m9a-4",
+   "tier": "1-12"
+  },
+  {
+   "id": "m9-15",
+   "tier": 13,
+   "src": [
+    "ai/src/ai-service.ts",
+    "ai/src/ai.ts",
+    "ai/src/api-internal.ts",
+    "ai/src/api.ts",
+    "ai/src/auth-source.ts",
+    "ai/src/cache-policy.ts",
+    "ai/src/cost.ts",
+    "ai/src/decision-client.ts"
+   ],
+   "tests": []
+  },
+  {
+   "id": "m9-16",
+   "tier": 13,
+   "src": [
+    "ai/src/decision.ts",
+    "ai/src/effort-updates.ts",
+    "ai/src/embedding-client.ts",
+    "ai/src/embedding.ts",
+    "ai/src/generation.ts",
+    "ai/src/image.ts",
+    "ai/src/loop.ts",
+    "ai/src/media-client.ts",
+    "ai/src/media-model.ts"
+   ],
+   "tests": []
+  },
+  {
+   "id": "m9-17",
+   "tier": 13,
+   "src": [
+    "ai/src/media.ts",
+    "ai/src/model.ts",
+    "ai/src/protocols/shared.ts",
+    "ai/src/protocols/utils/gemini-json-schema.ts",
+    "ai/src/protocols/utils/tool-schema.ts"
+   ],
+   "tests": []
+  },
+  {
+   "id": "m9-18",
+   "tier": 13,
+   "src": [
+    "ai/src/provider-error.ts",
+    "ai/src/route/auth.ts",
+    "ai/src/route/client.ts",
+    "ai/src/route/credential.ts",
+    "ai/src/route/decision.ts",
+    "ai/src/route/embedding.ts",
+    "ai/src/route/endpoint.ts",
+    "ai/src/route/executor-service.ts"
+   ],
+   "tests": [
+    "ai/test/provider-error.test.ts"
+   ]
+  },
+  {
+   "id": "m9-19",
+   "tier": 13,
+   "src": [
+    "ai/src/route/executor.ts",
+    "ai/src/route/framing.ts",
+    "ai/src/route/media-protocol.ts",
+    "ai/src/route/media.ts",
+    "ai/src/route/protocol.ts",
+    "ai/src/route/transport/http.ts"
+   ],
+   "tests": []
+  },
+  {
+   "id": "m9-20",
+   "tier": 13,
+   "src": [
+    "ai/src/route/transport/index.ts",
+    "ai/src/route/transport/websocket-channel.ts",
+    "ai/src/route/transport/websocket.ts",
+    "ai/src/schema/errors.ts"
+   ],
+   "tests": []
+  },
+  {
+   "id": "m9-21",
+   "tier": 13,
+   "src": [
+    "ai/src/schema/events.ts",
+    "ai/src/schema/index.ts",
+    "ai/src/schema/messages.ts"
+   ],
+   "tests": [
+    "ai/test/cost.test.ts"
+   ]
+  },
+  {
+   "id": "m9-22",
+   "tier": 13,
+   "src": [
+    "ai/src/schema/options.ts",
+    "ai/src/schema/tools.ts",
+    "ai/src/speech.ts"
+   ],
+   "tests": []
+  },
+  {
+   "id": "m9-23",
+   "tier": 13,
+   "src": [
+    "ai/src/text.ts",
+    "ai/src/tool-history.ts",
+    "ai/src/tool-runtime.ts",
+    "ai/src/tool-updates.ts",
+    "ai/src/tool.ts"
+   ],
+   "tests": [
+    "ai/test/tool-history.test.ts",
+    "ai/test/tool-standard-schema.test.ts"
+   ]
+  },
+  {
+   "id": "m9-24",
+   "tier": 13,
+   "src": [
+    "ai/src/transcription.ts",
+    "ai/src/utils/sanitize.ts",
+    "ai/src/video.ts"
+   ],
+   "tests": [
+    "core/test/plugin/provider/claude-agent/claude/tools.test.ts"
+   ]
+  },
+  {
+   "id": "m9-25",
+   "tier": 14,
+   "src": [
+    "ai/src/protocols/utils/cache.ts",
+    "ai/src/protocols/utils/lifecycle.ts",
+    "ai/src/protocols/utils/open-responses-options.ts",
+    "ai/src/protocols/utils/tool-stream.ts"
+   ],
+   "tests": [
+    "ai/test/image-sizing.test.ts",
+    "ai/test/tool-stream.test.ts",
+    "core/test/plugin/provider/claude-agent/claude/sessions.test.ts"
+   ]
+  },
+  {
+   "id": "m9-26",
+   "tier": 15,
+   "src": [
+    "ai/src/protocols/openai-freeform.ts"
+   ],
+   "tests": []
+  },
+  {
+   "id": "m9-27",
+   "tier": 16,
+   "src": [
+    "ai/src/protocols/open-responses.ts"
+   ],
+   "tests": []
+  },
+  {
+   "id": "m9-28",
+   "tier": 17,
+   "src": [
+    "ai/src/protocols/openai-chat.ts"
+   ],
+   "tests": [
+    "ai/test/api.test.ts",
+    "ai/test/auth.test.ts",
+    "ai/test/endpoint.test.ts",
+    "ai/test/loop-steps.test.ts",
+    "ai/test/loop.test.ts",
+    "ai/test/sanitize.test.ts",
+    "ai/test/schema.test.ts",
+    "ai/test/stream-diagnostics.test.ts"
+   ]
+  },
+  {
+   "id": "m9-29",
+   "tier": 18,
+   "src": [
+    "ai/src/protocols/openai-compatible-chat.ts"
+   ],
+   "tests": [
+    "ai/test/google-interactions-video.test.ts",
+    "ai/test/image-job.test.ts",
+    "ai/test/media-outcomes.test.ts",
+    "ai/test/promise-api.test.ts",
+    "ai/test/provider/cohere.recorded.test.ts",
+    "ai/test/provider/cohere.test.ts",
+    "ai/test/provider/gemini-cache.recorded.test.ts",
+    "ai/test/provider/gemini.test.ts",
+    "ai/test/provider/google-images.recorded.test.ts",
+    "ai/test/provider/google-interactions-video.recorded.test.ts",
+    "ai/test/provider/google-interactions.recorded.test.ts",
+    "ai/test/provider/google-interactions.test.ts",
+    "ai/test/provider/google-speech.recorded.test.ts",
+    "ai/test/provider/google-transcription.recorded.test.ts",
+    "ai/test/provider/openai-compatible-chat.test.ts"
+   ]
+  }
+ ]
+}
