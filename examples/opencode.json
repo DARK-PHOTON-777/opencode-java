@@ -1,0 +1,10 @@
+{
+  // Any OpenAI-compatible endpoint (Ollama, vLLM, LM Studio, a proxy ...)
+  "provider": {
+    "baseUrl": "http://localhost:11434/v1",
+    "apiKey": "{env:OPENAI_API_KEY}",
+    "model": "qwen2.5-coder:7b"
+  },
+  "maxSteps": 20,
+  "skills": { "paths": ["~/my-skills"] }
+}

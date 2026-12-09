@@ -1,40 +1,107 @@
 # opencode-java
 
-A minimal **Java port of [OpenCode](https://github.com/anomalyco/opencode)**, built to
-run an OpenCode-style coding/automation agent on a locked-down machine whose only
-permitted runtime is **Java** (OpenJDK 21+). No Node, no Bun, no native `.exe`.
+A **Java port of [OpenCode](https://github.com/anomalyco/opencode)** for machines where the
+only permitted runtime is **Java (OpenJDK 21+)**: no Node, no Bun, no native binaries.
+It runs a local coding agent from a terminal against any OpenAI-compatible endpoint
+(Ollama, vLLM, LM Studio, a corporate proxy ...), with file/shell tools and **Skills**.
 
-## How this repo is organized
+## Layout
 
-| Path | What it is |
-|------|------------|
-| `opencode/` | **git submodule** → upstream OpenCode, pinned to the latest stable release. Read-only reference; we diff against it to track progress. |
-| `effect4j/` | A small **Effect-TS-for-Java shim** (built on Java 21 virtual threads) plus Java-only glue (provider transport, JSONC/YAML helpers) that has no upstream counterpart. |
-| `packages/` | Our Java port. **Mirrors `opencode/packages/` path-for-path** so `diff -r opencode/packages packages` shows what is ported vs missing. |
-| `.devcontainer/` | JDK 21 + bun + node + ripgrep, so we can build/test the port **and** run the real `opencode` as a parity oracle. |
-| `scripts/` | Helper scripts (e.g. `fetch-deps.sh` downloads jars into `libs/`; we build with plain `javac`). |
-| `PORT_STATUS.md` | Per-file progress manifest: `done` / `stub` / `skip` / `todo`. |
+| Path | Purpose |
+|------|---------|
+| `opencode/` | git submodule: upstream OpenCode (read-only reference) |
+| `effect4j/` | Effect-TS-for-Java shim on virtual threads + OpenAI-compatible SSE client |
+| `packages/{schema,util,ai,core}` | Port mirroring `opencode/packages/*` path-for-path |
+| `packages/cli` | The CLI (`opencode.cli.Main`) |
+| `examples/` | Sample `opencode.json` and a sample skill |
+| `scripts/` | `fetch-deps.sh`, `ci.sh`, `run.sh`, `package.sh` |
+| `port/`, `PORT_STATUS.md` | Port manifests and per-file status |
 
-## Strategy
-
-All Effect-TS semantics (typed error channel, resource scope, concurrency) live in
-`effect4j`. Each upstream `.ts` file is transliterated into a Java file at the **same
-path**, calling `effect4j` where the original calls `effect`. `Effect.gen` / `Effect.fn`
-are modeled in **direct style on virtual threads**: a `yield* x` in TS becomes
-`Eff.await(x)` in Java.
-
-## Build & test (inside the devcontainer, no Gradle)
+## Option A: build inside the devcontainer (dev machine)
 
 ```bash
-bash scripts/fetch-deps.sh                 # one-time: download jars into libs/
-# compile a package:
-javac -cp "libs/*:effect4j/src" -d out $(find effect4j/src -name '*.java')
-# run tests (JUnit console standalone):
-java -jar libs/junit-platform-console-standalone-1.11.3.jar \
-     -cp "out:libs/*" --scan-classpath
+git clone --recurse-submodules <repo> && cd <repo>
+podman build -t opencode-java-dev .devcontainer      # or open the folder in VS Code "Reopen in Container"
+podman run --rm -it --userns=keep-id -v "$PWD":/work:z -w /work opencode-java-dev bash scripts/ci.sh   # compile + all tests
 ```
 
-## Workflow
+`scripts/fetch-deps.sh` downloads the jars (jackson, snakeyaml, junit, assertj) into `libs/`
+on first use. These are the only third-party dependencies; there is no Gradle/Maven.
 
-Small commits; a branch per milestone gate (M0 shim, M1 provider, …), merged to `main`
-once that gate compiles and its tests pass. See the plan for milestones.
+## Option B: build a portable bundle, run on a Java-only machine
+
+On a machine with JDK 21 (or in the container):
+
+```bash
+bash scripts/package.sh          # -> dist/opencode.jar, dist/lib/*.jar, dist/opencode
+```
+
+Copy `dist/` to the target machine (needs only `java` 21 on PATH) and run:
+
+```bash
+dist/opencode --dir /path/to/project
+# or: java -cp "dist/opencode.jar:dist/lib/*" opencode.cli.Main --dir .
+```
+
+Without the bundle, from the repo: `bash scripts/run.sh --dir . -p "hello"` (compiles to `out/` on first run).
+
+## Configuration
+
+JSONC config, layered (later wins): `~/.config/opencode/opencode.json[c]`, then
+`<project>/opencode.json[c]`, then `--config <file>`. `{env:VAR}` and `{file:path}` are substituted.
+See `examples/opencode.json`:
+
+```jsonc
+{
+  "provider": { "baseUrl": "http://localhost:11434/v1", "apiKey": "{env:OPENAI_API_KEY}", "model": "qwen2.5-coder:7b" },
+  "maxSteps": 20,
+  "systemPrompt": "optional override",
+  "skills": { "paths": ["~/my-skills"] }
+}
+```
+
+`baseUrl` is required. `apiKey` may be omitted for local servers.
+
+## Running
+
+```
+opencode [--dir <path>] [--config <file>] [--model <id>] [-p <prompt>]
+```
+
+* `-p "..."`: one-shot; without it you get a REPL (`/skills` lists skills, `/exit` quits).
+* Built-in tools: read, search, shell, and the `skill` tool.
+
+## Skills
+
+A skill is a folder containing `SKILL.md` with YAML frontmatter (`name`, `description`).
+Scanned roots: `<project>/.opencode/skill[s]`, `<project>/.claude/skills`,
+`~/.config/opencode/skill[s]`, `~/.claude/skills`, plus `skills.paths` from config.
+
+Try it with the bundled example:
+
+```bash
+cd examples && ../scripts/run.sh --dir . -p "Greet me using the greet skill"
+# in the REPL, /skills should list `greet`
+```
+
+## Tests
+
+`bash scripts/ci.sh` compiles everything and runs JUnit via the console launcher.
+CLI + skills smoke tests: `opencode.cli.MainTest`, `opencode.core.SkillTest`,
+`opencode.core.tool.SkillToolTest` (mock model, no network).
+
+## Port coverage
+
+See **PORT_STATUS.md** for per-file status. Summary (Java src files vs upstream src files):
+
+| package | upstream src | Java src | upstream tests | Java tests |
+|---|---|---|---|---|
+| schema | 114 | 84 (73%) | 21 | 2 |
+| util | 48 | 33 (68%) | 23 | 19 |
+| ai | 292 | 14 (4%) | 176 | 2 |
+| core | 594 | 93 (15%) | 417 | 39 |
+
+The CLI path (config -> OpenAI-compatible client -> tool loop -> skills) uses the earlier
+reduced ports (`Loop`, `Tool`, `Config`, `Skill*`, `core/tool/*`). The remaining faithful
+ports are not on that path and are deliberately skipped for the Java-only CLI goal: TUI/UI,
+server/HTTP API, sqlite session persistence, MCP, LSP, plugins, native bindings (bun/workerd).
