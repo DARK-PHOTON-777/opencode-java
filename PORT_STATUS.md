@@ -9,8 +9,10 @@ Diff against upstream at any time: `diff -r opencode/packages packages`.
 | File | Status |
 |------|--------|
 | `.devcontainer/` (JDK21 + bun + node + rg) | done |
-| `effect4j/` shim | todo (M0) |
-| `effect4j/test` harness | todo (M0) |
+| `scripts/ci.sh` (compile + test, one command) | done |
+| `effect4j/` shim core (Exit/Tagged/Cause/Effect/Eff/Context/Layer/Option/Brand) | done (M0) — compiles `--release 21`, 5 smoke tests green |
+| `effect4j` Schema / Stream / Ref | todo (added when a ported file first needs them) |
+| `effect4j/test` full `it.live` harness | todo (when porting upstream tests, M2+) |
 
 ## MVP vertical slice
 | Upstream file | Java file | Status |
