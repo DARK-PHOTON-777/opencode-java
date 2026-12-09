@@ -1,0 +1,28 @@
+{
+  "name": "opencode-java",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "vscode",
+  "//": "runArgs makes the bind-mounted workspace writable under rootless podman.",
+  "runArgs": ["--userns=keep-id"],
+  "containerEnv": {
+    "BUN_INSTALL": "/home/vscode/.bun",
+    "PATH": "/home/vscode/.bun/bin:${containerEnv:PATH}"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "redhat.java",
+        "vscjava.vscode-java-pack",
+        "vscjava.vscode-java-test"
+      ],
+      "settings": {
+        "java.configuration.updateBuildConfiguration": "disabled",
+        "java.import.gradle.enabled": false,
+        "java.import.maven.enabled": false
+      }
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/verify.sh"
+}

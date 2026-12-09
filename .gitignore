@@ -1,0 +1,22 @@
+# Java build output
+*.class
+/out/
+/build/
+/bin/
+
+# Downloaded dependency jars (fetched by scripts/fetch-deps.sh)
+/libs/
+
+# Local config / secrets (provider keys live on the home proxy, never here)
+*.local
+.env
+secrets/
+
+# Editor / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Logs
+*.log

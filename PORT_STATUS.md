@@ -1,0 +1,28 @@
+# Port status
+
+Legend: `done` (ported + test green) · `stub` (compiles, not faithful) ·
+`todo` (planned) · `skip:<reason>` (out of MVP scope).
+
+Diff against upstream at any time: `diff -r opencode/packages packages`.
+
+## Infrastructure (no upstream counterpart)
+| File | Status |
+|------|--------|
+| `.devcontainer/` (JDK21 + bun + node + rg) | done |
+| `effect4j/` shim | todo (M0) |
+| `effect4j/test` harness | todo (M0) |
+
+## MVP vertical slice
+| Upstream file | Java file | Status |
+|---------------|-----------|--------|
+| `packages/ai/src/loop.ts` | `packages/ai/src/Loop.java` | todo (M2) |
+| `packages/ai/src/tool-runtime.ts` | `packages/ai/src/ToolRuntime.java` | todo (M2) |
+| `packages/ai/src/tool.ts` | `packages/ai/src/Tool.java` | todo (M2) |
+| `packages/core/src/tool/read-filesystem.ts` | `packages/core/src/tool/ReadFilesystem.java` | todo (M3) |
+| `packages/core/src/tool/runtime.ts` | `packages/core/src/tool/Runtime.java` | todo (M3) |
+| `packages/core/src/skill.ts` | `packages/core/src/Skill.java` | todo (M4) |
+| config loader (slim) | `packages/core/src/Config.java` | todo (M5) |
+| CLI entry + REPL | `packages/cli/src/Main.java` | todo (M5) |
+
+> Filename exceptions (Java identifier rules): upstream `kebab-case.ts` →
+> `PascalCase.java` in the **same directory**. Recorded per row above.
