@@ -1,4 +1,4 @@
-package opencode.core.tool;
+package opencode.tools;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,7 +27,7 @@ public final class ReadFilesystem {
     private ReadFilesystem() {}
 
     public static Tool tool(Path root) {
-        return new Tool(
+        return ToolSupport.of(
                 "read",
                 "Read a file or directory. Files are returned as numbered lines (\"N: text\"), at most "
                         + MAX_READ_LINES + " lines or " + (MAX_READ_BYTES / 1024) + " KiB per call; when truncated the "
@@ -37,7 +37,7 @@ public final class ReadFilesystem {
                 (input, ctx) -> run(root, input));
     }
 
-    private static JsonNode schema() {
+    private static ObjectNode schema() {
         ObjectNode s = JSON.createObjectNode();
         s.put("type", "object");
         ObjectNode p = s.putObject("properties");

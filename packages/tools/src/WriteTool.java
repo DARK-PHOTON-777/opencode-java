@@ -1,4 +1,4 @@
-package opencode.core.tool;
+package opencode.tools;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,7 +24,7 @@ public final class WriteTool {
                 .put("description", "File path, absolute or relative to the working directory");
         props.putObject("content").put("type", "string").put("description", "Full file content to write");
         schema.putArray("required").add("path").add("content");
-        return new Tool(
+        return ToolSupport.of(
                 "write",
                 "Write a file, creating parent directories and overwriting any existing file.",
                 schema,

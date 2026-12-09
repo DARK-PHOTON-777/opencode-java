@@ -1,4 +1,4 @@
-package opencode.core;
+package opencode.tools;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

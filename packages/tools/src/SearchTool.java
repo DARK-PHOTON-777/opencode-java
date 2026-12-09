@@ -1,4 +1,4 @@
-package opencode.core.tool;
+package opencode.tools;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -57,7 +57,7 @@ public final class SearchTool {
     }
 
     public static Tool grep(Path root) {
-        return new Tool(
+        return ToolSupport.of(
                 "grep",
                 "Search file contents with a Java regular expression. Returns matches as file:line: text.",
                 schema(new String[] {"pattern"}, "pattern", "path", "include"),
@@ -123,7 +123,7 @@ public final class SearchTool {
     }
 
     public static Tool glob(Path root) {
-        return new Tool(
+        return ToolSupport.of(
                 "glob",
                 "Find files by glob pattern (e.g. **/*.java). Returns sorted relative paths.",
                 schema(new String[] {"pattern"}, "pattern", "path"),

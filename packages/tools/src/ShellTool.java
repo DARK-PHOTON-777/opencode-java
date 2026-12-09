@@ -1,4 +1,4 @@
-package opencode.core.tool;
+package opencode.tools;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -24,7 +24,7 @@ public final class ShellTool {
         p.putObject("command").put("type", "string");
         p.putObject("timeoutSeconds").put("type", "number");
         s.putArray("required").add("command");
-        return new Tool(
+        return ToolSupport.of(
                 "bash",
                 "Run a shell command in the project root. Output is capped to the last " + MAX_CHARS + " characters.",
                 s,

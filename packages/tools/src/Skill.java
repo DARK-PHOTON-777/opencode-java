@@ -1,4 +1,4 @@
-package opencode.core;
+package opencode.tools;
 
 import effect4j.Tagged;
 import java.net.URLDecoder;

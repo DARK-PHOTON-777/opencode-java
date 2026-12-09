@@ -1,4 +1,4 @@
-package opencode.core.tool;
+package opencode.tools;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -14,7 +14,7 @@ class SearchShellToolTest {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private static String run(Tool t, String json) throws Exception {
-        return Effect.runSync(t.execute().run(JSON.readTree(json), new Tool.ToolCallContext("1", t.name())));
+        return (String) Effect.runSync(t.execute().run(JSON.readTree(json), new Tool.ToolCallContext("1", t.name())));
     }
 
     @Test

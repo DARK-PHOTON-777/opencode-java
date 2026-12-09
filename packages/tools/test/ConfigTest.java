@@ -1,4 +1,4 @@
-package opencode.core;
+package opencode.tools;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

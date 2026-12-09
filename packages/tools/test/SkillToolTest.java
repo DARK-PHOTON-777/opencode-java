@@ -1,4 +1,4 @@
-package opencode.core.tool;
+package opencode.tools;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -10,8 +10,6 @@ import java.nio.file.Path;
 import opencode.ai.Tool;
 import opencode.ai.Tool.ToolCallContext;
 import opencode.ai.Tool.ToolFailure;
-import opencode.core.Skill;
-import opencode.core.SkillScanner;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -35,7 +33,7 @@ class SkillToolTest {
     void loadsSkillWithSampledFiles() throws Exception {
         Tool t = SkillTool.tool(registry());
         assertThat(t.name()).isEqualTo("skill");
-        String out = Effect.runSync(t.execute().run(JSON.readTree("{\"name\":\"effect\"}"), new ToolCallContext("1", "skill")));
+        String out = (String) Effect.runSync(t.execute().run(JSON.readTree("{\"name\":\"effect\"}"), new ToolCallContext("1", "skill")));
         assertThat(out).startsWith("<skill_content name=\"effect\">\n# Skill: effect\n\n# Effect\nUse it.\n\nBase directory for this skill: "
                 + dir.resolve("effect").toAbsolutePath());
         assertThat(out).contains("Note: file list is sampled.").endsWith("</skill_files>\n</skill_content>");
@@ -50,7 +48,7 @@ class SkillToolTest {
         Tool t = SkillTool.tool(registry());
         var ex = Effect.runExit(t.execute().run(JSON.readTree("{\"name\":\"nope\"}"), new ToolCallContext("1", "skill")));
         assertThat(ex).isInstanceOf(Exit.Failure.class);
-        String msg = ((ToolFailure) ((Exit.Failure<String, ToolFailure>) ex).error()).message();
+        String msg = ((ToolFailure) ((Exit.Failure<Object, ToolFailure>) ex).error()).message();
         assertThat(msg).contains("nope").contains("Available skills: effect");
     }
 }

@@ -1,4 +1,4 @@
-package opencode.core.tool;
+package opencode.tools;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,7 +27,7 @@ public final class EditTool {
         props.putObject("replaceAll").put("type", "boolean")
                 .put("description", "Replace every occurrence instead of requiring a unique match");
         schema.putArray("required").add("path").add("oldString").add("newString");
-        return new Tool(
+        return ToolSupport.of(
                 "edit",
                 "Replace exact text in a file. Fails if oldString is not found, or matches multiple times "
                         + "without replaceAll. An empty oldString creates a nonexistent or empty file with newString.",

@@ -1,4 +1,4 @@
-package opencode.core.tool;
+package opencode.tools;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -19,19 +19,19 @@ class ReadFilesystemTest {
     private static final ObjectMapper JSON = new ObjectMapper();
     @TempDir Path dir;
 
-    private Exit<String, ToolFailure> exec(String json) throws Exception {
+    private Exit<Object, ToolFailure> exec(String json) throws Exception {
         Tool t = ReadFilesystem.tool(dir);
         return Effect.runExit(t.execute().run(JSON.readTree(json), new ToolCallContext("1", "read")));
     }
 
     private String ok(String json) throws Exception {
-        return Effect.runSync(ReadFilesystem.tool(dir).execute().run(JSON.readTree(json), new ToolCallContext("1", "read")));
+        return (String) Effect.runSync(ReadFilesystem.tool(dir).execute().run(JSON.readTree(json), new ToolCallContext("1", "read")));
     }
 
     private String fail(String json) throws Exception {
         var ex = exec(json);
         assertThat(ex).isInstanceOf(Exit.Failure.class);
-        return ((ToolFailure) ((Exit.Failure<String, ToolFailure>) ex).error()).message();
+        return ((ToolFailure) ((Exit.Failure<Object, ToolFailure>) ex).error()).message();
     }
 
     private void lines(String name, int n) throws Exception {

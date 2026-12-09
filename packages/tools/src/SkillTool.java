@@ -1,4 +1,4 @@
-package opencode.core.tool;
+package opencode.tools;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import opencode.ai.Tool;
 import opencode.ai.Tool.ToolFailure;
-import opencode.core.Skill;
 
 /** Reduced port of tool/plugin/skill.ts: loads a skill's body plus a sampled list of its files. */
 public final class SkillTool {
@@ -28,7 +27,7 @@ public final class SkillTool {
         s.putObject("properties").putObject("name").put("type", "string")
                 .put("description", "The name of an available skill or a skill explicitly referenced by the user");
         s.putArray("required").add("name");
-        return new Tool(
+        return ToolSupport.of(
                 "skill",
                 "Load a specialized skill's instructions and resources into the current conversation when the task at hand matches its description.\n\n"
                         + "The skill name must match an available skill or a skill explicitly referenced by the user.",

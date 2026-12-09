@@ -1,4 +1,4 @@
-package opencode.core.tool;
+package opencode.tools;
 
 import java.nio.file.Path;
 import java.util.List;

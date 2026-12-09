@@ -12,7 +12,14 @@ def jpath(f):
     p = pathlib.PurePosixPath(rest)
     name = "".join(w[:1].upper()+w[1:] for w in re.split(r"[-.]", p.name[:-3]) if w)
     return root/"packages"/pkg/"src"/p.parent/(name+".java")
-def have(f): return jpath(f).exists()
+_cache = {}
+def have(f):
+    j = jpath(f)
+    if j.exists(): return True
+    d = j.parent
+    if d not in _cache:
+        _cache[d] = {x.name.lower() for x in d.iterdir()} if d.exists() else set()
+    return j.name.lower() in _cache[d]
 def clo(roots):
     seen=set(); st=list(roots)
     while st:
