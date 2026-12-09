@@ -18,9 +18,9 @@ Diff against upstream at any time: `diff -r opencode/packages packages`.
 ## MVP vertical slice
 | Upstream file | Java file | Status |
 |---------------|-----------|--------|
-| `packages/ai/src/loop.ts` | `packages/ai/src/Loop.java` | todo (M2) |
-| `packages/ai/src/tool-runtime.ts` | `packages/ai/src/ToolRuntime.java` | todo (M2) |
-| `packages/ai/src/tool.ts` | `packages/ai/src/Tool.java` | todo (M2) |
+| `packages/ai/src/loop.ts` | `packages/ai/src/Loop.java` | done (M2, reduced MVP on ChatTypes) |
+| `packages/ai/src/tool-runtime.ts` | `packages/ai/src/ToolRuntime.java` | done (M2, reduced MVP on ChatTypes) |
+| `packages/ai/src/tool.ts` | `packages/ai/src/Tool.java` | done (M2, reduced MVP on ChatTypes) |
 | `packages/core/src/tool/read-filesystem.ts` | `packages/core/src/tool/ReadFilesystem.java` | todo (M3) |
 | `packages/core/src/tool/runtime.ts` | `packages/core/src/tool/Runtime.java` | todo (M3) |
 | `packages/core/src/skill.ts` | `packages/core/src/Skill.java` | todo (M4) |
