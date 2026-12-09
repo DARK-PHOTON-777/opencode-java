@@ -100,7 +100,8 @@ public class Scope {
     private static Exit<?, ?> runEntry(Entry e, Exit<?, ?> exit) {
         return Fiber.uninterruptibly(() -> {
             try {
-                return Eff.run(e.fn().apply(exit), e.ctx());
+                // Closing fiber's services win over those captured at registration (Effect v4 semantics).
+                return Eff.run(e.fn().apply(exit), e.ctx().merge(Eff.current()));
             } catch (Throwable t) {
                 return Exit.die(Eff.defect(t));
             }

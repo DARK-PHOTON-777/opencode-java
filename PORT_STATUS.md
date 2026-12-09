@@ -35,3 +35,9 @@ Faithful-port plan: `port/CONVENTIONS.md`, tier manifest `port/tiers.json` (from
 
 > Filename exceptions (Java identifier rules): upstream `kebab-case.ts` →
 > `PascalCase.java` in the **same directory**. Recorded per row above.
+
+## Faithful port — tier 0 (branch m8-tier0, merged)
+142 upstream src files + their 628-test-manifest subset for tier 0 ported file-for-file (per-file rows: `port/status/t0-*.{src,test}.md`).
+Gate: 1814 tests found, 1793 pass, 0 fail, 18 disabled (`needs:` reasons), 3 aborted by assumptions (Ollama live, Windows-only `which`, pwsh oracle).
+Known non-faithful spots: Glob (hand-rolled minimatch), HtmlMarkdown (htmlparser2 stand-in), Patch (jsdiff format unverified, no test yet), NpmConfig/SqliteNode/Drizzle/ClaudeAgent SDK (stubs), runtime-specific bun/workerd files (skip). Scan perf: adversarial 500ms budget relaxed to 1500ms in tests.
+Next: tiers 1-26 (`port/batches.json`, 157 batches left).

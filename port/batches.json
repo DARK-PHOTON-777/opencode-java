@@ -1,0 +1,2996 @@
+{
+ "batches": [
+  {
+   "tier": 0,
+   "src": [
+    "ai/src/protocols/utils/google-adc.ts",
+    "ai/src/protocols/utils/partial-json-options.ts",
+    "ai/src/protocols/utils/speaker-turns.ts",
+    "ai/src/schema/ids.ts",
+    "ai/src/secret.ts",
+    "ai/src/utils/bytes.ts",
+    "ai/src/utils/json.ts",
+    "ai/src/utils/media-type.ts",
+    "ai/src/utils/record.ts",
+    "core/src/codemode/catalog.ts",
+    "core/src/codemode/input-blocks.ts",
+    "core/src/codemode/job-run.ts",
+    "core/src/codemode/snapshots.ts",
+    "core/src/config/host.bun.ts"
+   ],
+   "tests": [
+    "core/test/codemode-input-blocks.test.ts"
+   ],
+   "id": "t0-000"
+  },
+  {
+   "tier": 0,
+   "src": [
+    "core/src/config/host.ts",
+    "core/src/config/markdown.ts",
+    "core/src/database/batch.ts",
+    "core/src/database/drizzle/internal/drizzle-utils.ts",
+    "core/src/database/drizzle/sqlite-core/effect/raw.ts",
+    "core/src/database/errors.ts",
+    "core/src/database/schema.sql.ts",
+    "core/src/database/sqlite.bun.ts",
+    "core/src/database/sqlite.node.ts",
+    "core/src/database/storage-failure.ts",
+    "core/src/database/v1-migration.noop.ts",
+    "core/src/database/v1-migration.ts",
+    "core/src/effect/client-tls/client-tls.ts",
+    "core/src/effect/keyed-mutex.ts"
+   ],
+   "tests": [
+    "core/test/sqlite-node.test.ts",
+    "core/test/config/markdown.test.ts",
+    "core/test/effect/keyed-mutex.test.ts"
+   ],
+   "id": "t0-001"
+  },
+  {
+   "tier": 0,
+   "src": [
+    "core/src/effect/websocket-constructor/options.ts",
+    "core/src/effect/websocket-constructor/websocket-constructor.workerd.ts",
+    "core/src/filesystem/error.ts",
+    "core/src/filesystem/fff.ts",
+    "core/src/filesystem/protected.ts",
+    "core/src/filesystem/watcher-binding.ts",
+    "core/src/image/photon-wasm.bun.ts",
+    "core/src/image/photon-wasm.node.ts",
+    "core/src/image/photon-wasm.workerd.ts",
+    "core/src/machine/iroh-binding.ts",
+    "core/src/machine/noise.ts",
+    "core/src/machine/x25519.ts",
+    "core/src/machine/x25519.workerd.ts",
+    "core/src/mcp/errors.ts"
+   ],
+   "tests": [
+    "core/test/machine-noise.test.ts",
+    "core/test/machine-x25519.test.ts"
+   ],
+   "id": "t0-002"
+  },
+  {
+   "tier": 0,
+   "src": [
+    "core/src/mcp/event-stream.ts",
+    "core/src/mcp/socket-client.ts",
+    "core/src/models-dev/v1.ts",
+    "core/src/oauth/dpop.ts",
+    "core/src/oauth/page.ts",
+    "core/src/oauth/redirect.ts",
+    "core/src/pdf.ts",
+    "core/src/persistent-pty/binary.node.ts",
+    "core/src/persistent-pty/binary.workerd.ts",
+    "core/src/persistent-pty/pty-binding.ts",
+    "core/src/plugin/mcp-codemode-defaults.ts",
+    "core/src/plugin/promise.ts",
+    "core/src/plugin/provider/claude-agent/claude/agent-sdk.ts",
+    "core/src/plugin/provider/claude-agent/claude/agent-sdk.workerd.ts"
+   ],
+   "tests": [
+    "core/test/oauth-page.test.ts",
+    "core/test/pdf.test.ts",
+    "core/test/mcp/socket-client.test.ts"
+   ],
+   "id": "t0-003"
+  },
+  {
+   "tier": 0,
+   "src": [
+    "core/src/plugin/provider/claude-agent/claude/sdk.ts",
+    "core/src/plugin/provider/claude-agent/language-model/claude-agent-error.ts",
+    "core/src/plugin/provider/claude-agent/language-model/request-kind.ts",
+    "core/src/plugin/provider/claude-agent/language-model/system-prompt.ts",
+    "core/src/plugin/provider/claude-agent/language-model/usage.ts",
+    "core/src/plugin/provider/claude-agent/sync/fingerprint.ts",
+    "core/src/plugin/provider/claude-agent/sync/record.ts",
+    "core/src/plugin/provider/claude-agent/tools/names.ts",
+    "core/src/plugin/provider/databricks.ts",
+    "core/src/plugin/provider/neon.ts",
+    "core/src/plugin/provider/prompt-cache-key.ts",
+    "core/src/plugin/skill/opencode/api.ts",
+    "core/src/pty/protocol.ts",
+    "core/src/pty/pty.ts"
+   ],
+   "tests": [
+    "core/test/pty/protocol.test.ts",
+    "core/test/plugin/provider/claude-agent/claude/branches.test.ts",
+    "core/test/plugin/provider/claude-agent/claude/sync.test.ts"
+   ],
+   "id": "t0-004"
+  },
+  {
+   "tier": 0,
+   "src": [
+    "core/src/push/crypto.ts",
+    "core/src/repository.ts",
+    "core/src/ripgrep/bundled.ts",
+    "core/src/ripgrep/release.ts",
+    "core/src/session/background-result.ts",
+    "core/src/session/runner/max-steps.ts",
+    "core/src/session/system-prompt.ts"
+   ],
+   "tests": [
+    "core/test/repository.test.ts",
+    "core/test/session-system-prompt.test.ts"
+   ],
+   "id": "t0-005"
+  },
+  {
+   "tier": 0,
+   "src": [
+    "core/src/shell/scan.ts"
+   ],
+   "tests": [
+    "core/test/shell-scan/adversarial.test.ts",
+    "core/test/shell-scan/arithmetic.test.ts",
+    "core/test/shell-scan/bash-safety.test.ts",
+    "core/test/shell-scan/closure.test.ts",
+    "core/test/shell-scan/generated.test.ts",
+    "core/test/shell-scan/powershell-runtime.test.ts",
+    "core/test/shell-scan/powershell-safety.test.ts",
+    "core/test/shell-scan/powershell-syntax.test.ts",
+    "core/test/shell-scan/scan.test.ts"
+   ],
+   "id": "t0-006"
+  },
+  {
+   "tier": 0,
+   "src": [
+    "core/src/state.ts",
+    "core/src/tool/html-markdown.ts",
+    "core/src/tool/http-body.ts",
+    "core/src/util/canonical-json.ts",
+    "core/src/util/error-summary.ts",
+    "core/src/util/lazy.ts",
+    "core/src/util/private-executable.ts",
+    "core/src/util/slug.ts",
+    "core/src/util/token.ts",
+    "core/src/util/which.ts",
+    "core/src/util/wildcard.ts",
+    "core/src/v1/config/command.ts",
+    "core/src/v1/config/permission.ts",
+    "core/src/v1/config/plugin.ts"
+   ],
+   "tests": [
+    "core/test/private-executable.test.ts",
+    "core/test/state-group.test.ts",
+    "core/test/state-replay.test.ts",
+    "core/test/state.test.ts",
+    "core/test/tool-html-markdown-budget.test.ts",
+    "core/test/plugin/vcs-init.test.ts",
+    "core/test/plugin/worktree.test.ts",
+    "core/test/util/error-summary.test.ts",
+    "core/test/util/which.test.ts"
+   ],
+   "id": "t0-007"
+  },
+  {
+   "tier": 0,
+   "src": [
+    "core/src/vcs/patch.ts",
+    "schema/src/config/flag.ts",
+    "schema/src/config/policy.ts",
+    "schema/src/config/shell.ts",
+    "schema/src/config/worktree.ts",
+    "schema/src/go-refusal.ts",
+    "schema/src/identifier.ts",
+    "schema/src/instruction-entry.ts",
+    "schema/src/instruction.ts",
+    "schema/src/integration-id.ts",
+    "schema/src/llm.ts",
+    "schema/src/schema.ts",
+    "schema/src/session-legacy.ts",
+    "schema/src/session-metadata.ts"
+   ],
+   "tests": [
+    "schema/test/go-refusal.test.ts"
+   ],
+   "id": "t0-008"
+  },
+  {
+   "tier": 0,
+   "src": [
+    "schema/src/snapshot.ts",
+    "schema/src/token-usage.ts",
+    "util/src/abort.ts",
+    "util/src/activity-calendar.ts",
+    "util/src/artifact.ts",
+    "util/src/base64.ts",
+    "util/src/binary.ts",
+    "util/src/duration.ts",
+    "util/src/encode.ts",
+    "util/src/execute-output.ts",
+    "util/src/glob.ts",
+    "util/src/global-roots.ts",
+    "util/src/global-roots.workerd.ts",
+    "util/src/hash.ts"
+   ],
+   "tests": [
+    "schema/test/token-usage.test.ts",
+    "util/test/glob.test.ts",
+    "util/src/abort.test.ts",
+    "util/src/activity-calendar.test.ts",
+    "util/src/artifact.test.ts",
+    "util/src/base64.test.ts",
+    "util/src/binary.test.ts",
+    "util/src/encode.test.ts",
+    "util/src/execute-output.test.ts"
+   ],
+   "id": "t0-009"
+  },
+  {
+   "tier": 0,
+   "src": [
+    "util/src/heap-snapshot.ts",
+    "util/src/no-timeout-fetch.ts",
+    "util/src/npm-config.ts",
+    "util/src/observability/shared.ts",
+    "util/src/observability/tracing.ts",
+    "util/src/open.ts",
+    "util/src/path.ts",
+    "util/src/process-signal.test.ts",
+    "util/src/process-signal.ts",
+    "util/src/qr.ts",
+    "util/src/record.ts",
+    "util/src/retry.ts",
+    "util/src/runtime-import.ts",
+    "util/src/runtime/import.bun.ts"
+   ],
+   "tests": [
+    "util/test/qr.test.ts",
+    "util/src/no-timeout-fetch.test.ts",
+    "util/src/open.test.ts",
+    "util/src/path.test.ts",
+    "util/src/retry.test.ts",
+    "core/test/npm-config.test.ts"
+   ],
+   "id": "t0-010"
+  },
+  {
+   "tier": 0,
+   "src": [
+    "util/src/runtime/import.node.ts",
+    "util/src/runtime/import.workerd.ts",
+    "util/src/session-mention.ts",
+    "util/src/session-title-fallback.ts",
+    "util/src/session-turn.ts",
+    "util/src/teardown.ts",
+    "util/src/text-boundary.ts",
+    "util/src/uuid.ts"
+   ],
+   "tests": [
+    "util/test/session-title-fallback.test.ts",
+    "util/src/session-mention.test.ts",
+    "util/src/session-turn.test.ts",
+    "util/src/text-boundary.test.ts",
+    "util/src/uuid.test.ts"
+   ],
+   "id": "t0-011"
+  },
+  {
+   "tier": 1,
+   "src": [
+    "ai/src/protocols/utils/partial-json.ts",
+    "ai/src/utils/provider-codes.ts",
+    "core/src/account/sql.ts",
+    "core/src/database/drizzle/sqlite-core/effect/db.ts",
+    "core/src/database/drizzle/sqlite-core/effect/delete.ts",
+    "core/src/database/drizzle/sqlite-core/effect/insert.ts",
+    "core/src/database/drizzle/sqlite-core/effect/select.ts"
+   ],
+   "tests": [
+    "ai/test/partial-json.test.ts"
+   ],
+   "id": "t1-012"
+  },
+  {
+   "tier": 1,
+   "src": [
+    "core/src/database/drizzle/sqlite-core/effect/session.ts",
+    "core/src/database/drizzle/sqlite-core/effect/update.ts",
+    "core/src/effect/client-tls/client-tls.bun.ts",
+    "core/src/effect/client-tls/client-tls.node.ts",
+    "core/src/effect/client-tls/client-tls.workerd.ts",
+    "core/src/effect/websocket-constructor.ts",
+    "core/src/effect/websocket-constructor/websocket-constructor.bun.ts",
+    "core/src/effect/websocket-constructor/websocket-constructor.node.ts",
+    "core/src/filesystem/fff.bun.ts",
+    "core/src/filesystem/fff.node.ts",
+    "core/src/filesystem/fff.workerd.ts",
+    "core/src/instructions/index.ts",
+    "core/src/oauth/loopback.ts",
+    "core/src/persistent-pty/binary.bun.ts"
+   ],
+   "tests": [
+    "core/test/instructions/index.test.ts"
+   ],
+   "id": "t1-013"
+  },
+  {
+   "tier": 1,
+   "src": [
+    "core/src/plugin/provider/claude-agent/claude/fork.ts",
+    "core/src/plugin/provider/claude-agent/claude/probe.ts",
+    "core/src/plugin/provider/claude-agent/language-model/convert-to-claude-message.ts",
+    "core/src/plugin/provider/claude-agent/sync/checkpoints.ts",
+    "core/src/plugin/provider/claude-agent/sync/decide.ts",
+    "core/src/plugin/websearch/mcp.ts",
+    "core/src/pty/pty.bun.ts",
+    "core/src/pty/pty.node.ts",
+    "core/src/pty/pty.workerd.ts",
+    "core/src/schema.ts",
+    "core/src/util/git-executable.ts",
+    "core/src/v1/config/provider-options.ts",
+    "schema/src/config/compaction.ts",
+    "schema/src/config/formatter.ts"
+   ],
+   "tests": [
+    "core/test/config/provider-options.test.ts",
+    "core/test/util/git-executable.test.ts"
+   ],
+   "id": "t1-014"
+  },
+  {
+   "tier": 1,
+   "src": [
+    "schema/src/config/lsp.ts",
+    "schema/src/config/media.ts",
+    "schema/src/config/plugin.ts",
+    "schema/src/config/reference.ts",
+    "schema/src/config/tool-output.ts",
+    "schema/src/config/warming.ts",
+    "schema/src/config/watcher.ts",
+    "schema/src/environment.ts",
+    "schema/src/file-diff.ts",
+    "schema/src/machine.ts",
+    "schema/src/mcp.ts",
+    "schema/src/model-compatibility.ts",
+    "schema/src/money.ts",
+    "schema/src/project-id.ts"
+   ],
+   "tests": [
+    "schema/test/mcp.test.ts",
+    "core/test/plugin/mcp-codemode-defaults.test.ts"
+   ],
+   "id": "t1-015"
+  },
+  {
+   "tier": 1,
+   "src": [
+    "schema/src/pty-ticket.ts",
+    "schema/src/question.ts",
+    "schema/src/session-error.ts",
+    "schema/src/session-id.ts",
+    "schema/src/vcs.ts",
+    "schema/src/workspace-id.ts",
+    "util/src/abort.test.ts",
+    "util/src/activity-calendar.test.ts",
+    "util/src/artifact.test.ts",
+    "util/src/base64.test.ts",
+    "util/src/binary.test.ts",
+    "util/src/effect/layer-node.ts",
+    "util/src/encode.test.ts",
+    "util/src/execute-output.test.ts"
+   ],
+   "tests": [
+    "schema/test/vcs.test.ts",
+    "schema/test/workspace-id.test.ts",
+    "core/test/effect/layer-node/compile-child.test.ts",
+    "core/test/effect/layer-node/layer-node.test.ts"
+   ],
+   "id": "t1-016"
+  },
+  {
+   "tier": 1,
+   "src": [
+    "util/src/flock.ts",
+    "util/src/no-timeout-fetch.test.ts",
+    "util/src/observability/otlp.ts",
+    "util/src/open.test.ts",
+    "util/src/path.test.ts",
+    "util/src/retry.test.ts",
+    "util/src/session-mention.test.ts",
+    "util/src/session-turn.test.ts",
+    "util/src/text-boundary.test.ts",
+    "util/src/uuid.test.ts"
+   ],
+   "tests": [
+    "util/test/observability-otlp.test.ts",
+    "core/test/util/flock.test.ts"
+   ],
+   "id": "t1-017"
+  },
+  {
+   "tier": 2,
+   "src": [
+    "core/src/codemode/instructions.ts",
+    "core/src/database/drizzle/effect-sqlite/session.ts",
+    "core/src/database/path.ts",
+    "core/src/environment/files.ts",
+    "core/src/machine/join.ts",
+    "core/src/mcp/target.ts",
+    "core/src/plugin/provider/claude-agent/claude/io.ts",
+    "core/src/plugin/provider/claude-agent/claude/session.ts",
+    "core/src/plugin/provider/claude-agent/sync/catch-up.ts",
+    "core/src/tool/plugin/file-diff.ts",
+    "core/src/v1/config/agent.ts",
+    "core/src/v1/config/mcp.ts",
+    "core/src/v1/config/provider.ts",
+    "schema/src/blob-store.ts"
+   ],
+   "tests": [
+    "core/test/codemode/catalog.test.ts",
+    "core/test/tool/file-diff.test.ts",
+    "core/test/plugin/provider/claude-agent/sync/sync.test.ts"
+   ],
+   "id": "t2-018"
+  },
+  {
+   "tier": 2,
+   "src": [
+    "schema/src/config/mcp.ts",
+    "schema/src/location.ts",
+    "schema/src/permission-saved.ts",
+    "util/src/effect/app-node.ts"
+   ],
+   "tests": [
+    "core/test/effect/layer-node/layer-node-types.test.ts"
+   ],
+   "id": "t2-019"
+  },
+  {
+   "tier": 3,
+   "src": [
+    "core/src/app.ts",
+    "core/src/codemode/api.ts",
+    "core/src/codemode/handoff-signal.ts",
+    "core/src/database/drizzle.ts",
+    "core/src/database/drizzle/effect-sqlite/driver.ts",
+    "core/src/database/drizzle/index.ts",
+    "core/src/database/sqlite.workerd.ts",
+    "core/src/environment/host.ts",
+    "core/src/filesystem/location-watcher-policy.ts",
+    "core/src/machine/wire.ts",
+    "core/src/plugin/provider/claude-agent/claude/claude-folder-worker.ts",
+    "core/src/shared-cache.ts",
+    "schema/src/event.ts",
+    "util/src/effect/app-node-platform.ts"
+   ],
+   "tests": [
+    "core/test/app.test.ts",
+    "core/test/codemode-handoff-signal.test.ts",
+    "core/test/database-drizzle-transaction.test.ts",
+    "core/test/database-drizzle.test.ts",
+    "core/test/sqlite-interrupt.test.ts",
+    "core/test/storage-failure.test.ts"
+   ],
+   "id": "t3-020"
+  },
+  {
+   "tier": 3,
+   "src": [
+    "util/src/global.ts"
+   ],
+   "tests": [
+    "util/test/global.test.ts",
+    "core/test/preload.test.ts"
+   ],
+   "id": "t3-021"
+  },
+  {
+   "tier": 4,
+   "src": [
+    "core/src/event/sql.ts",
+    "schema/src/artifact.ts",
+    "schema/src/command.ts",
+    "schema/src/credential.ts",
+    "schema/src/event-log.ts",
+    "schema/src/filesystem.ts",
+    "schema/src/form.ts",
+    "schema/src/installation-event.ts",
+    "schema/src/job.ts",
+    "schema/src/location-event.ts",
+    "schema/src/lsp-event.ts",
+    "schema/src/mcp-event.ts",
+    "schema/src/models-dev.ts",
+    "schema/src/permission.ts"
+   ],
+   "tests": [
+    "schema/test/compatibility.test.ts",
+    "schema/test/event.test.ts"
+   ],
+   "id": "t4-022"
+  },
+  {
+   "tier": 4,
+   "src": [
+    "schema/src/plugin.ts",
+    "schema/src/project.ts",
+    "schema/src/pty.ts",
+    "schema/src/push.ts",
+    "schema/src/reference.ts",
+    "schema/src/server-event.ts",
+    "schema/src/session-status-event.ts",
+    "schema/src/shell.ts",
+    "schema/src/skill.ts",
+    "schema/src/space.ts",
+    "schema/src/tui-event.ts",
+    "schema/src/v1/filesystem.ts",
+    "schema/src/vcs-event.ts",
+    "schema/src/websearch.ts"
+   ],
+   "tests": [],
+   "id": "t4-023"
+  },
+  {
+   "tier": 4,
+   "src": [
+    "schema/src/workspace-event.ts",
+    "schema/src/worktree-event.ts",
+    "util/src/cross-spawn-spawner.ts",
+    "util/src/fs-util.ts",
+    "util/src/observability/logging.ts"
+   ],
+   "tests": [
+    "core/test/logging.test.ts",
+    "core/test/effect/cross-spawn-spawner.test.ts",
+    "core/test/filesystem/filesystem.test.ts",
+    "core/test/util/fs-util.test.ts"
+   ],
+   "id": "t4-024"
+  },
+  {
+   "tier": 5,
+   "src": [
+    "core/src/artifact/sql.ts",
+    "core/src/codemode/snapshot-file.ts",
+    "core/src/config/plugin/skill-scan.ts",
+    "core/src/config/variable.ts",
+    "core/src/file-retention.ts",
+    "core/src/filesystem/watcher.ts",
+    "core/src/plugin/service.ts",
+    "core/src/plugin/source-directory.ts",
+    "core/src/plugin/websearch/provider.ts",
+    "core/src/project/schema.ts",
+    "core/src/ripgrep/binary.ts",
+    "core/src/shell/result.ts",
+    "core/src/skill/discovery.ts",
+    "core/src/space/sql.ts"
+   ],
+   "tests": [
+    "core/test/shell-result.test.ts"
+   ],
+   "id": "t5-025"
+  },
+  {
+   "tier": 5,
+   "src": [
+    "core/src/worktree/directory.ts",
+    "schema/src/config/websearch.ts",
+    "schema/src/connection.ts",
+    "schema/src/credential-legacy.ts",
+    "schema/src/filesystem-v1.ts",
+    "schema/src/prompt.ts",
+    "schema/src/v1/permission.ts",
+    "schema/src/workspace.ts",
+    "schema/src/worktree.ts",
+    "util/src/bom.ts",
+    "util/src/effect-flock.ts",
+    "util/src/observability.ts",
+    "util/src/process.ts"
+   ],
+   "tests": [
+    "schema/test/credential-legacy.test.ts",
+    "schema/test/worktree.test.ts",
+    "util/src/bom.test.ts",
+    "core/test/effect/observability.test.ts",
+    "core/test/process/process.test.ts",
+    "core/test/util/effect-flock.test.ts"
+   ],
+   "id": "t5-026"
+  },
+  {
+   "tier": 6,
+   "src": [
+    "core/src/git.ts"
+   ],
+   "tests": [
+    "core/test/git.test.ts"
+   ],
+   "id": "t6-027"
+  },
+  {
+   "tier": 6,
+   "src": [
+    "core/src/integration/connection.ts",
+    "core/src/permission/policy.ts",
+    "core/src/plugin/websearch/exa.ts",
+    "core/src/plugin/websearch/firecrawl.ts",
+    "core/src/plugin/websearch/parallel.ts",
+    "core/src/plugin/websearch/tavily.ts",
+    "core/src/plugin/websearch/tinyfish.ts",
+    "core/src/project/sql.ts",
+    "core/src/pty/ticket.ts",
+    "core/src/workspace/sql.ts",
+    "schema/src/integration.ts",
+    "schema/src/permission-v1.ts",
+    "schema/src/prompt-input.ts",
+    "util/src/bom.test.ts"
+   ],
+   "tests": [],
+   "id": "t6-028"
+  },
+  {
+   "tier": 6,
+   "src": [
+    "util/src/npm.ts",
+    "util/src/patch.ts"
+   ],
+   "tests": [
+    "core/test/patch.test.ts"
+   ],
+   "id": "t6-029"
+  },
+  {
+   "tier": 7,
+   "src": [
+    "core/src/formatter/builtins.ts",
+    "core/src/permission/sql.ts",
+    "core/src/plugin/provider/sdk-factory.ts",
+    "core/src/plugin/update.ts",
+    "core/src/plugin/websearch/index.ts",
+    "core/src/project/icon.ts",
+    "core/src/worktree/sql.ts",
+    "schema/src/provider.ts"
+   ],
+   "tests": [],
+   "id": "t7-030"
+  },
+  {
+   "tier": 8,
+   "src": [
+    "core/src/plugin/provider/claude-agent/language-model/convert-claude-stream.ts",
+    "core/src/plugin/provider/claude-agent/tools/result.ts",
+    "core/src/plugin/provider/dynamic.ts",
+    "schema/src/agent.ts",
+    "schema/src/automation.ts",
+    "schema/src/model.ts"
+   ],
+   "tests": [
+    "schema/test/agent.test.ts",
+    "schema/test/automation.test.ts",
+    "schema/test/model.test.ts",
+    "core/test/plugin/provider/claude-agent/language-model/convert.test.ts",
+    "core/test/plugin/provider/claude-agent/language-model/error.test.ts",
+    "core/test/plugin/provider/claude-agent/tools/tools.test.ts"
+   ],
+   "id": "t8-031"
+  },
+  {
+   "tier": 8,
+   "src": [
+    "schema/src/session-event.ts",
+    "schema/src/session-fork.ts",
+    "schema/src/session-inbox.ts",
+    "schema/src/session-message.ts",
+    "schema/src/session-revert.ts"
+   ],
+   "tests": [
+    "schema/test/session-terminal.test.ts"
+   ],
+   "id": "t8-032"
+  },
+  {
+   "tier": 8,
+   "src": [
+    "schema/src/session.ts",
+    "schema/src/tool.ts"
+   ],
+   "tests": [
+    "schema/test/session-cursor.test.ts"
+   ],
+   "id": "t8-033"
+  },
+  {
+   "tier": 9,
+   "src": [
+    "core/src/codemode/execution.ts",
+    "core/src/experimental/browser-tunnel.ts",
+    "core/src/instructions/agent.ts",
+    "core/src/plugin/fork-notice.ts",
+    "core/src/plugin/optimize.ts",
+    "core/src/plugin/provider/claude-agent/tools/pending.ts",
+    "core/src/session/event.ts",
+    "core/src/session/message.ts",
+    "core/src/session/schema.ts",
+    "core/src/tool/model-policy.ts",
+    "schema/src/config/model.ts",
+    "schema/src/config/provider.ts",
+    "schema/src/durable-event-manifest.ts",
+    "schema/src/generate.ts"
+   ],
+   "tests": [
+    "schema/test/session-legacy.test.ts",
+    "core/test/config/model.test.ts"
+   ],
+   "id": "t9-034"
+  },
+  {
+   "tier": 9,
+   "src": [
+    "schema/src/persistent-pty.ts",
+    "schema/src/rpc.ts",
+    "schema/src/session-context-usage.ts",
+    "schema/src/session-stats.ts",
+    "schema/src/session-transfer.ts",
+    "schema/src/usage-limits.ts",
+    "schema/src/v1/session.ts"
+   ],
+   "tests": [],
+   "id": "t9-035"
+  },
+  {
+   "tier": 10,
+   "src": [
+    "core/src/automation/sql.ts",
+    "core/src/blob-store/sql.ts",
+    "core/src/codemode/agents.ts"
+   ],
+   "tests": [],
+   "id": "t10-036"
+  },
+  {
+   "tier": 10,
+   "src": [
+    "core/src/persistent-pty/daemon.ts",
+    "core/src/plugin/provider/claude-agent/tools/hooks.ts",
+    "core/src/plugin/provider/claude-agent/tools/server.ts",
+    "core/src/session/affinity.ts",
+    "core/src/session/context-usage-classify.ts",
+    "core/src/session/environment.ts",
+    "core/src/session/error.ts"
+   ],
+   "tests": [
+    "core/test/persistent-pty-daemon.test.ts"
+   ],
+   "id": "t10-037"
+  },
+  {
+   "tier": 10,
+   "src": [
+    "core/src/session/message-updater.ts",
+    "core/src/session/runner/live-text.ts",
+    "core/src/session/stored.ts",
+    "schema/src/config/agent.ts",
+    "schema/src/config/command.ts",
+    "schema/src/config/experimental.ts",
+    "schema/src/goal.ts",
+    "schema/src/session-v1.ts",
+    "schema/src/v1/legacy-event.ts"
+   ],
+   "tests": [
+    "schema/test/contract-hygiene.test.ts"
+   ],
+   "id": "t10-038"
+  },
+  {
+   "tier": 11,
+   "src": [
+    "core/src/plugin/provider/claude-agent/claude/query-options.ts",
+    "core/src/session/recent-text.ts",
+    "core/src/tool/plugin/codemode-worker.ts",
+    "schema/src/config.ts",
+    "schema/src/legacy-event.ts"
+   ],
+   "tests": [
+    "schema/test/config.test.ts",
+    "schema/test/legacy-event.test.ts",
+    "schema/test/v1-isolation.test.ts",
+    "core/test/plugin/provider/claude-agent/claude/accounts.test.ts",
+    "core/test/plugin/provider/claude-agent/claude/probe.test.ts",
+    "core/test/plugin/provider/claude-agent/claude/session.test.ts"
+   ],
+   "id": "t11-039"
+  },
+  {
+   "tier": 12,
+   "src": [
+    "core/src/config/integration.ts",
+    "core/src/flag/resolve.ts",
+    "core/src/plugin/provider/claude-agent/claude/status.ts",
+    "core/src/plugin/provider/claude-agent/claude/websearch.ts",
+    "schema/src/event-manifest.ts",
+    "schema/src/index.ts"
+   ],
+   "tests": [
+    "schema/test/event-manifest.test.ts",
+    "schema/test/session-error.test.ts",
+    "core/test/plugin/provider/claude-agent/claude/status.test.ts"
+   ],
+   "id": "t12-040"
+  },
+  {
+   "tier": 13,
+   "src": [
+    "ai/src/ai-service.ts",
+    "ai/src/ai.ts",
+    "ai/src/api-internal.ts",
+    "ai/src/api.ts",
+    "ai/src/auth-source.ts",
+    "ai/src/cache-policy.ts",
+    "ai/src/cost.ts",
+    "ai/src/decision-client.ts"
+   ],
+   "tests": [],
+   "id": "t13-041"
+  },
+  {
+   "tier": 13,
+   "src": [
+    "ai/src/decision.ts",
+    "ai/src/effort-updates.ts",
+    "ai/src/embedding-client.ts",
+    "ai/src/embedding.ts",
+    "ai/src/generation.ts",
+    "ai/src/image.ts",
+    "ai/src/loop.ts",
+    "ai/src/media-client.ts",
+    "ai/src/media-model.ts"
+   ],
+   "tests": [],
+   "id": "t13-042"
+  },
+  {
+   "tier": 13,
+   "src": [
+    "ai/src/media.ts",
+    "ai/src/model.ts",
+    "ai/src/protocols/shared.ts",
+    "ai/src/protocols/utils/gemini-json-schema.ts",
+    "ai/src/protocols/utils/tool-schema.ts"
+   ],
+   "tests": [],
+   "id": "t13-043"
+  },
+  {
+   "tier": 13,
+   "src": [
+    "ai/src/provider-error.ts",
+    "ai/src/route/auth.ts",
+    "ai/src/route/client.ts",
+    "ai/src/route/credential.ts",
+    "ai/src/route/decision.ts",
+    "ai/src/route/embedding.ts",
+    "ai/src/route/endpoint.ts",
+    "ai/src/route/executor-service.ts"
+   ],
+   "tests": [
+    "ai/test/provider-error.test.ts"
+   ],
+   "id": "t13-044"
+  },
+  {
+   "tier": 13,
+   "src": [
+    "ai/src/route/executor.ts",
+    "ai/src/route/framing.ts",
+    "ai/src/route/media-protocol.ts",
+    "ai/src/route/media.ts",
+    "ai/src/route/protocol.ts"
+   ],
+   "tests": [],
+   "id": "t13-045"
+  },
+  {
+   "tier": 13,
+   "src": [
+    "ai/src/route/transport/http.ts",
+    "ai/src/route/transport/index.ts",
+    "ai/src/route/transport/websocket-channel.ts",
+    "ai/src/route/transport/websocket.ts",
+    "ai/src/schema/errors.ts"
+   ],
+   "tests": [],
+   "id": "t13-046"
+  },
+  {
+   "tier": 13,
+   "src": [
+    "ai/src/schema/events.ts",
+    "ai/src/schema/index.ts",
+    "ai/src/schema/messages.ts"
+   ],
+   "tests": [
+    "ai/test/cost.test.ts"
+   ],
+   "id": "t13-047"
+  },
+  {
+   "tier": 13,
+   "src": [
+    "ai/src/schema/options.ts",
+    "ai/src/schema/tools.ts",
+    "ai/src/speech.ts"
+   ],
+   "tests": [],
+   "id": "t13-048"
+  },
+  {
+   "tier": 13,
+   "src": [
+    "ai/src/text.ts",
+    "ai/src/tool-history.ts",
+    "ai/src/tool-runtime.ts",
+    "ai/src/tool-updates.ts",
+    "ai/src/tool.ts"
+   ],
+   "tests": [
+    "ai/test/tool-history.test.ts",
+    "ai/test/tool-standard-schema.test.ts"
+   ],
+   "id": "t13-049"
+  },
+  {
+   "tier": 13,
+   "src": [
+    "ai/src/transcription.ts",
+    "ai/src/utils/sanitize.ts",
+    "ai/src/video.ts",
+    "core/src/plugin/provider/claude-agent/claude/sessions.ts"
+   ],
+   "tests": [
+    "core/test/plugin/provider/claude-agent/claude/tools.test.ts"
+   ],
+   "id": "t13-050"
+  },
+  {
+   "tier": 14,
+   "src": [
+    "ai/src/effect-api.ts",
+    "ai/src/experimental/extraction.ts",
+    "ai/src/experimental/realtime.ts",
+    "ai/src/fetch-middleware.ts",
+    "ai/src/internal.ts",
+    "ai/src/protocols/bedrock-event-stream.ts",
+    "ai/src/protocols/minimax-video.ts",
+    "ai/src/protocols/openai-embeddings.ts",
+    "ai/src/protocols/openrouter-video.ts"
+   ],
+   "tests": [
+    "core/test/effect-app-node-platform.test.ts"
+   ],
+   "id": "t14-051"
+  },
+  {
+   "tier": 14,
+   "src": [
+    "ai/src/protocols/seedance-video.ts",
+    "ai/src/protocols/system-one.ts",
+    "ai/src/protocols/utils/bedrock-auth.ts",
+    "ai/src/protocols/utils/bedrock-media.ts",
+    "ai/src/protocols/utils/cache.ts",
+    "ai/src/protocols/utils/claude-model.ts",
+    "ai/src/protocols/utils/gateway-protocol.ts",
+    "ai/src/protocols/utils/image-sizing.ts",
+    "ai/src/protocols/utils/lifecycle.ts",
+    "ai/src/protocols/utils/media-input.ts"
+   ],
+   "tests": [
+    "ai/test/image-sizing.test.ts"
+   ],
+   "id": "t14-052"
+  },
+  {
+   "tier": 14,
+   "src": [
+    "ai/src/protocols/utils/mistral-tool-id.ts",
+    "ai/src/protocols/utils/open-responses-options.ts",
+    "ai/src/protocols/utils/speech-stream.ts",
+    "ai/src/protocols/utils/tool-stream.ts",
+    "ai/src/protocols/xai-video.ts",
+    "ai/src/provider-package.ts",
+    "ai/src/providers/cloudflare-shared.ts",
+    "ai/src/public.ts",
+    "ai/src/test-ai.ts",
+    "core/src/plugin/provider/claude-agent/claude/accounts.ts",
+    "core/src/plugin/provider/claude-agent/language-model/claude-agent-language-model.ts"
+   ],
+   "tests": [
+    "ai/test/tool-stream.test.ts",
+    "core/test/plugin/provider/claude-agent/claude/sessions.test.ts"
+   ],
+   "id": "t14-053"
+  },
+  {
+   "tier": 15,
+   "src": [
+    "ai/src/promise-api.ts",
+    "ai/src/promise-media.ts",
+    "ai/src/protocols/alibaba-images.ts"
+   ],
+   "tests": [],
+   "id": "t15-054"
+  },
+  {
+   "tier": 15,
+   "src": [
+    "ai/src/protocols/anthropic-messages.ts"
+   ],
+   "tests": [],
+   "id": "t15-055"
+  },
+  {
+   "tier": 15,
+   "src": [
+    "ai/src/protocols/assemblyai-transcription.ts",
+    "ai/src/protocols/cartesia-speech.ts",
+    "ai/src/protocols/cloudflare-run-decisions.ts",
+    "ai/src/protocols/cloudflare-workers-ai-images.ts",
+    "ai/src/protocols/cohere-chat.ts",
+    "ai/src/protocols/deepgram-speech.ts",
+    "ai/src/protocols/deepgram-transcription.ts"
+   ],
+   "tests": [],
+   "id": "t15-056"
+  },
+  {
+   "tier": 15,
+   "src": [
+    "ai/src/protocols/elevenlabs-speech.ts",
+    "ai/src/protocols/elevenlabs-transcription.ts",
+    "ai/src/protocols/google-decisions.ts",
+    "ai/src/protocols/meta-images.ts",
+    "ai/src/protocols/minimax-images.ts"
+   ],
+   "tests": [],
+   "id": "t15-057"
+  },
+  {
+   "tier": 15,
+   "src": [
+    "ai/src/protocols/mistral-chat.ts",
+    "ai/src/protocols/openai-freeform.ts"
+   ],
+   "tests": [],
+   "id": "t15-058"
+  },
+  {
+   "tier": 15,
+   "src": [
+    "ai/src/protocols/openai-images.ts",
+    "ai/src/protocols/openai-speech.ts",
+    "ai/src/protocols/openai-transcription.ts",
+    "ai/src/protocols/utils/bedrock-cache.ts",
+    "ai/src/protocols/utils/gemini-generate-content.ts",
+    "ai/src/protocols/xai-images.ts"
+   ],
+   "tests": [],
+   "id": "t15-059"
+  },
+  {
+   "tier": 15,
+   "src": [
+    "ai/src/protocols/zai-images.ts",
+    "ai/src/provider.ts",
+    "ai/src/providers/open-responses-options.ts",
+    "ai/src/testing.ts"
+   ],
+   "tests": [],
+   "id": "t15-060"
+  },
+  {
+   "tier": 16,
+   "src": [
+    "ai/src/effect.ts",
+    "ai/src/experimental/cloudflare-run-extraction.ts",
+    "ai/src/index.ts",
+    "ai/src/protocols/alibaba-messages.ts"
+   ],
+   "tests": [
+    "ai/test/adapter.test.ts",
+    "ai/test/generation.test.ts",
+    "ai/test/openai-freeform.test.ts",
+    "ai/test/raw-events.test.ts",
+    "ai/test/response.test.ts",
+    "ai/test/provider/anthropic-thinking-binding.test.ts",
+    "ai/test/provider/mistral.recorded.test.ts"
+   ],
+   "id": "t16-061"
+  },
+  {
+   "tier": 16,
+   "src": [
+    "ai/src/protocols/bedrock-converse.ts"
+   ],
+   "tests": [],
+   "id": "t16-062"
+  },
+  {
+   "tier": 16,
+   "src": [
+    "ai/src/protocols/gemini.ts",
+    "ai/src/protocols/google-images.ts"
+   ],
+   "tests": [],
+   "id": "t16-063"
+  },
+  {
+   "tier": 16,
+   "src": [
+    "ai/src/protocols/google-interactions.ts",
+    "ai/src/protocols/google-speech.ts",
+    "ai/src/protocols/google-transcription.ts"
+   ],
+   "tests": [],
+   "id": "t16-064"
+  },
+  {
+   "tier": 16,
+   "src": [
+    "ai/src/protocols/open-responses.ts"
+   ],
+   "tests": [],
+   "id": "t16-065"
+  },
+  {
+   "tier": 16,
+   "src": [
+    "ai/src/protocols/utils/gemini-embed-content.ts",
+    "ai/src/protocols/zai-messages.ts",
+    "ai/src/providers/anthropic-compatible.ts",
+    "ai/src/providers/anthropic.ts",
+    "ai/src/providers/assemblyai.ts",
+    "ai/src/providers/byteplus.ts",
+    "ai/src/providers/cartesia.ts",
+    "ai/src/providers/deepgram.ts",
+    "ai/src/providers/elevenlabs.ts",
+    "ai/src/providers/mistral.ts",
+    "ai/src/providers/typesafe-ai.ts",
+    "ai/src/providers/volcengine.ts"
+   ],
+   "tests": [
+    "ai/test/seedance-video.test.ts",
+    "ai/test/provider/anthropic-messages-cache.recorded.test.ts",
+    "ai/test/provider/assemblyai-transcription.recorded.test.ts",
+    "ai/test/provider/cartesia-speech.recorded.test.ts",
+    "ai/test/provider/deepgram-speech.recorded.test.ts",
+    "ai/test/provider/deepgram-transcription.recorded.test.ts",
+    "ai/test/provider/elevenlabs-speech.recorded.test.ts",
+    "ai/test/provider/elevenlabs-transcription.recorded.test.ts",
+    "ai/test/provider/mistral-chat.test.ts"
+   ],
+   "id": "t16-066"
+  },
+  {
+   "tier": 17,
+   "src": [
+    "ai/src/experimental.ts",
+    "ai/src/protocols/google-embed-content.ts",
+    "ai/src/protocols/google-interactions-video.ts",
+    "ai/src/protocols/open-responses-continuation.ts"
+   ],
+   "tests": [
+    "ai/test/extraction.test.ts",
+    "ai/test/realtime.test.ts",
+    "ai/test/provider/extraction.recorded.test.ts"
+   ],
+   "id": "t17-067"
+  },
+  {
+   "tier": 17,
+   "src": [
+    "ai/src/protocols/openai-chat.ts"
+   ],
+   "tests": [
+    "ai/test/api.test.ts",
+    "ai/test/auth.test.ts",
+    "ai/test/endpoint.test.ts",
+    "ai/test/loop-steps.test.ts",
+    "ai/test/loop.test.ts",
+    "ai/test/sanitize.test.ts",
+    "ai/test/schema.test.ts",
+    "ai/test/stream-diagnostics.test.ts"
+   ],
+   "id": "t17-068"
+  },
+  {
+   "tier": 17,
+   "src": [
+    "ai/src/protocols/openai-decisions.ts",
+    "ai/src/protocols/utils/responses-checkpoint.ts",
+    "ai/src/protocols/utils/responses-compaction.ts",
+    "ai/src/protocols/utils/responses-hosted-tools.ts",
+    "ai/src/providers/byteplus/videos.ts",
+    "ai/src/providers/deepgram/transcriptions.ts",
+    "ai/src/providers/openai-compatible-responses.ts",
+    "ai/src/providers/typesafe-ai/decisions.ts",
+    "ai/src/providers/volcengine/videos.ts",
+    "core/src/database/migration.gen.ts",
+    "core/src/database/migration.ts",
+    "core/src/database/migration/20260127222353_familiar_lady_ursula.ts",
+    "core/src/database/migration/20260211171708_add_project_commands.ts",
+    "core/src/database/migration/20260213144116_wakeful_the_professor.ts"
+   ],
+   "tests": [
+    "ai/test/api-media.test.ts",
+    "ai/test/provider/open-responses-finals.test.ts",
+    "ai/test/provider/open-responses-lifecycle.test.ts"
+   ],
+   "id": "t17-069"
+  },
+  {
+   "tier": 17,
+   "src": [
+    "core/src/database/migration/20260225215848_workspace.ts",
+    "core/src/database/migration/20260227213759_add_session_workspace_id.ts",
+    "core/src/database/migration/20260228203230_blue_harpoon.ts",
+    "core/src/database/migration/20260303231226_add_workspace_fields.ts",
+    "core/src/database/migration/20260309230000_move_org_to_state.ts",
+    "core/src/database/migration/20260312043431_session_message_cursor.ts",
+    "core/src/database/migration/20260323234822_events.ts",
+    "core/src/database/migration/20260410174513_workspace-name.ts",
+    "core/src/database/migration/20260413175956_chief_energizer.ts",
+    "core/src/database/migration/20260423070820_add_icon_url_override.ts",
+    "core/src/database/migration/20260427172553_slow_nightmare.ts",
+    "core/src/database/migration/20260428004200_add_session_path.ts",
+    "core/src/database/migration/20260501142318_next_venus.ts",
+    "core/src/database/migration/20260504145000_add_sync_owner.ts"
+   ],
+   "tests": [],
+   "id": "t17-070"
+  },
+  {
+   "tier": 17,
+   "src": [
+    "core/src/database/migration/20260507164347_add_workspace_time.ts",
+    "core/src/database/migration/20260510033149_session_usage.ts",
+    "core/src/database/migration/20260511000411_data_migration_state.ts",
+    "core/src/database/migration/20260511173437_session-metadata.ts",
+    "core/src/database/migration/20260601010001_normalize_storage_paths.ts",
+    "core/src/database/migration/20260601202201_amazing_prowler.ts",
+    "core/src/database/migration/20260602002951_lowly_union_jack.ts",
+    "core/src/database/migration/20260602182828_add_project_directories.ts",
+    "core/src/database/migration/20260603001617_session_message_projection_indexes.ts",
+    "core/src/database/migration/20260603040000_session_message_projection_order.ts",
+    "core/src/database/migration/20260603141458_session_input_inbox.ts",
+    "core/src/database/migration/20260603160727_jittery_ezekiel_stane.ts",
+    "core/src/database/migration/20260604172448_event_sourced_session_input.ts",
+    "core/src/database/migration/20260605003541_add_session_context_snapshot.ts"
+   ],
+   "tests": [],
+   "id": "t17-071"
+  },
+  {
+   "tier": 17,
+   "src": [
+    "core/src/database/migration/20260605042240_add_context_epoch_agent.ts",
+    "core/src/database/migration/20260611035744_credential.ts",
+    "core/src/database/migration/20260611192811_lush_chimera.ts",
+    "core/src/database/migration/20260612174303_project_dir_strategy.ts",
+    "core/src/database/migration/20260622142730_simplify_session_context_epoch.ts",
+    "core/src/database/migration/20260622170816_reset_v2_session_state.ts",
+    "core/src/database/migration/20260622202450_simplify_session_input.ts",
+    "core/src/database/migration/20260804233008_loose_psylocke.ts",
+    "core/src/database/migration/20260805200742_import_legacy_credentials.ts",
+    "core/src/database/migration/20260808023530_workspace_domain.ts",
+    "core/src/database/migration/20260811161259_execution_claim_attempts.ts",
+    "core/src/database/migration/20260812181746_session_inbox.ts",
+    "core/src/database/migration/20260812213948_worktree.ts",
+    "core/src/database/migration/20260819222447_session_viewed_state.ts"
+   ],
+   "tests": [],
+   "id": "t17-072"
+  },
+  {
+   "tier": 17,
+   "src": [
+    "core/src/database/migration/20260823191254_nullable_workspace_binding.ts",
+    "core/src/database/migration/20260910120000_clear_v1_session_permission.ts",
+    "core/src/database/migration/20260923013825_project_time_active.ts",
+    "core/src/database/migration/20261007190000_azure_cli_external_credential.ts",
+    "core/src/database/migration/20261010180456_project_time_archived.ts",
+    "core/src/database/migration/20261024002554_session_allowance.ts",
+    "core/src/database/migration/20261024175301_drop_session_allowance.ts",
+    "core/src/database/migration/20261025123711_blob.ts",
+    "core/src/database/migration/20261025154125_drop_session_pending.ts",
+    "core/src/database/migration/20261026223005_schedule.ts",
+    "core/src/database/migration/20261029002625_session_part.ts",
+    "core/src/database/migration/20261029073502_session_time_busy.ts",
+    "core/src/database/migration/20261029165540_schedule_checks.ts",
+    "core/src/database/migration/20261030054400_job.ts"
+   ],
+   "tests": [],
+   "id": "t17-073"
+  },
+  {
+   "tier": 17,
+   "src": [
+    "core/src/database/migration/20261116043204_automation.ts",
+    "core/src/database/migration/20261116181958_automation_event_position.ts",
+    "core/src/database/migration/20261116213417_automation_active_index.ts",
+    "core/src/database/migration/20261119211416_machine.ts",
+    "core/src/database/migration/20261120004954_machine-key.ts",
+    "core/src/database/migration/20261123115523_space.ts",
+    "core/src/database/migration/20261125001949_artifact.ts",
+    "core/src/database/migration/20261125002931_artifact-provider.ts",
+    "core/src/database/migration/20261130201611_blob_catalog.ts",
+    "core/src/database/migration/20261201211559_inbox_wake_on_restart.ts",
+    "core/src/database/migration/20261202041631_blob_hash.ts",
+    "core/src/database/migration/20261202051500_blob_hash_cleanup.ts",
+    "core/src/database/migration/20261203211648_session_parent_time_updated.ts",
+    "core/src/database/migration/20261206024613_codemode_repl.ts"
+   ],
+   "tests": [],
+   "id": "t17-074"
+  },
+  {
+   "tier": 17,
+   "src": [
+    "core/src/database/migration/20261206082423_codemode_repl_metadata.ts",
+    "core/src/database/schema.gen.ts",
+    "core/src/effect/app-node-platform.ts",
+    "core/src/mime.ts",
+    "core/src/model-retry.ts",
+    "core/src/plugin/identity.ts",
+    "core/src/session/hook-message.ts",
+    "core/src/session/usage.ts"
+   ],
+   "tests": [
+    "core/test/mime.test.ts",
+    "core/test/session-usage.test.ts"
+   ],
+   "id": "t17-075"
+  },
+  {
+   "tier": 18,
+   "src": [
+    "ai/src/apis.ts",
+    "ai/src/protocols/alibaba-chat.ts",
+    "ai/src/protocols/alibaba-responses.ts",
+    "ai/src/protocols/google-vertex-embed-content.ts",
+    "ai/src/protocols/google-vertex-predict-embeddings.ts",
+    "ai/src/protocols/meta-responses.ts",
+    "ai/src/protocols/open-responses-channel.ts",
+    "ai/src/protocols/openai-compatible-chat.ts",
+    "ai/src/protocols/venice-chat.ts",
+    "ai/src/protocols/zai-chat.ts",
+    "ai/src/providers/cohere.ts",
+    "ai/src/providers/google.ts"
+   ],
+   "tests": [
+    "ai/test/google-interactions-video.test.ts",
+    "ai/test/image-job.test.ts",
+    "ai/test/media-outcomes.test.ts",
+    "ai/test/promise-api.test.ts",
+    "ai/test/provider/cohere.recorded.test.ts",
+    "ai/test/provider/cohere.test.ts",
+    "ai/test/provider/gemini-cache.recorded.test.ts",
+    "ai/test/provider/gemini.test.ts",
+    "ai/test/provider/google-images.recorded.test.ts",
+    "ai/test/provider/google-interactions-video.recorded.test.ts",
+    "ai/test/provider/google-interactions.recorded.test.ts",
+    "ai/test/provider/google-interactions.test.ts",
+    "ai/test/provider/google-speech.recorded.test.ts",
+    "ai/test/provider/google-transcription.recorded.test.ts",
+    "ai/test/provider/openai-compatible-chat.test.ts"
+   ],
+   "id": "t18-076"
+  },
+  {
+   "tier": 18,
+   "src": [
+    "ai/src/providers/minimax.ts",
+    "ai/src/providers/moonshot.ts",
+    "ai/src/providers/openai-compatible/responses.ts",
+    "ai/src/providers/openrouter.ts",
+    "ai/src/providers/vercel-ai-gateway.ts",
+    "core/src/database/database.ts",
+    "core/src/plugin/hooks.ts"
+   ],
+   "tests": [
+    "ai/test/minimax-video.test.ts",
+    "ai/test/openrouter-video.test.ts",
+    "ai/test/provider/minimax-images.recorded.test.ts",
+    "ai/test/provider/minimax-images.test.ts",
+    "ai/test/provider/minimax-video.recorded.test.ts",
+    "ai/test/provider/minimax.recorded.test.ts",
+    "ai/test/provider/minimax.test.ts",
+    "ai/test/provider/moonshot-capabilities.recorded.test.ts",
+    "ai/test/provider/moonshot.recorded.test.ts",
+    "ai/test/provider/moonshot.test.ts",
+    "ai/test/provider/openrouter-images.recorded.test.ts",
+    "ai/test/provider/openrouter-video.recorded.test.ts",
+    "ai/test/provider/openrouter.test.ts",
+    "ai/test/provider/vercel-ai-gateway-images.recorded.test.ts",
+    "ai/test/provider/vercel-ai-gateway.recorded.test.ts",
+    "ai/test/provider/vercel-ai-gateway.test.ts",
+    "core/test/database-migration.test.ts",
+    "core/test/database-snapshot.test.ts",
+    "core/test/database.test.ts",
+    "core/test/sqlite-workerd.test.ts"
+   ],
+   "id": "t18-077"
+  },
+  {
+   "tier": 18,
+   "src": [
+    "core/src/session/model-transport.ts"
+   ],
+   "tests": [
+    "core/test/session-model-transport.test.ts"
+   ],
+   "id": "t18-078"
+  },
+  {
+   "tier": 19,
+   "src": [
+    "ai/src/protocols/meta-messages.ts",
+    "ai/src/protocols/openai-responses.ts",
+    "ai/src/protocols/xai-responses.ts",
+    "ai/src/providers/alibaba.ts",
+    "ai/src/providers/cohere/chat.ts",
+    "ai/src/providers/cohere/embeddings.ts",
+    "ai/src/providers/google/decisions.ts",
+    "ai/src/providers/google/embeddings.ts",
+    "ai/src/providers/google/images.ts",
+    "ai/src/providers/google/interactions.ts",
+    "ai/src/providers/google/speech.ts",
+    "ai/src/providers/google/transcriptions.ts",
+    "ai/src/providers/google/videos.ts",
+    "ai/src/providers/minimax/chat.ts"
+   ],
+   "tests": [
+    "ai/test/compile.test.ts",
+    "ai/test/tool-runtime.test.ts",
+    "ai/test/tool-schema-projection.test.ts",
+    "ai/test/provider/alibaba-capabilities.recorded.test.ts",
+    "ai/test/provider/alibaba-images.recorded.test.ts",
+    "ai/test/provider/alibaba-images.test.ts",
+    "ai/test/provider/alibaba.recorded.test.ts",
+    "ai/test/provider/alibaba.test.ts",
+    "ai/test/provider/empty-tool-choice.test.ts",
+    "ai/test/provider/missing-tool-input.test.ts"
+   ],
+   "id": "t19-079"
+  },
+  {
+   "tier": 19,
+   "src": [
+    "ai/src/providers/minimax/images.ts",
+    "ai/src/providers/minimax/messages.ts",
+    "ai/src/providers/minimax/responses.ts",
+    "ai/src/providers/minimax/videos.ts",
+    "ai/src/providers/moonshot/chat.ts",
+    "ai/src/providers/moonshot/messages.ts",
+    "ai/src/providers/moonshot/responses.ts",
+    "ai/src/providers/openrouter/decisions.ts",
+    "ai/src/providers/openrouter/embeddings.ts",
+    "ai/src/providers/openrouter/images.ts",
+    "ai/src/providers/openrouter/responses.ts",
+    "ai/src/providers/openrouter/videos.ts",
+    "ai/src/providers/venice.ts",
+    "ai/src/providers/vercel-ai-gateway/chat.ts"
+   ],
+   "tests": [
+    "ai/test/provider/venice.recorded.test.ts"
+   ],
+   "id": "t19-080"
+  },
+  {
+   "tier": 19,
+   "src": [
+    "ai/src/providers/vercel-ai-gateway/decisions.ts",
+    "ai/src/providers/vercel-ai-gateway/embeddings.ts",
+    "ai/src/providers/vercel-ai-gateway/images.ts",
+    "ai/src/providers/vercel-ai-gateway/messages.ts",
+    "ai/src/providers/vercel-ai-gateway/responses.ts",
+    "ai/src/providers/zai-coding-plan.ts",
+    "ai/src/providers/zai.ts",
+    "core/src/blob-store.ts",
+    "core/src/kv.ts",
+    "core/src/kv/sql.ts",
+    "core/src/permission/saved.ts",
+    "core/src/space.ts"
+   ],
+   "tests": [
+    "ai/test/provider/zai-capabilities.recorded.test.ts",
+    "ai/test/provider/zai-images.recorded.test.ts",
+    "ai/test/provider/zai-images.test.ts",
+    "ai/test/provider/zai.recorded.test.ts",
+    "ai/test/provider/zai.test.ts",
+    "core/test/space.test.ts"
+   ],
+   "id": "t19-081"
+  },
+  {
+   "tier": 20,
+   "src": [
+    "ai/src/providers/alibaba/chat.ts",
+    "ai/src/providers/alibaba/embeddings.ts",
+    "ai/src/providers/alibaba/images.ts",
+    "ai/src/providers/alibaba/messages.ts",
+    "ai/src/providers/alibaba/responses.ts",
+    "ai/src/providers/meta.ts",
+    "ai/src/providers/openai-options.ts",
+    "ai/src/providers/venice/responses.ts",
+    "ai/src/providers/zai-coding-plan/chat.ts",
+    "ai/src/providers/zai-coding-plan/messages.ts",
+    "ai/src/providers/zai-coding-plan/responses.ts",
+    "ai/src/providers/zai/chat.ts",
+    "ai/src/providers/zai/images.ts",
+    "core/src/kv/lease.ts"
+   ],
+   "tests": [
+    "ai/test/provider/meta-images.recorded.test.ts",
+    "ai/test/provider/meta-messages.recorded.test.ts",
+    "ai/test/provider/meta-search.recorded.test.ts",
+    "ai/test/provider/meta.recorded.test.ts",
+    "ai/test/provider/meta.test.ts",
+    "core/test/kv.test.ts"
+   ],
+   "id": "t20-082"
+  },
+  {
+   "tier": 20,
+   "src": [
+    "core/src/machine/identity.ts",
+    "core/src/plugin/goal.ts",
+    "core/src/repository-cache.ts"
+   ],
+   "tests": [],
+   "id": "t20-083"
+  },
+  {
+   "tier": 20,
+   "src": [
+    "core/src/session/search-index.ts"
+   ],
+   "tests": [],
+   "id": "t20-084"
+  },
+  {
+   "tier": 21,
+   "src": [
+    "ai/src/providers/amazon-bedrock.ts",
+    "ai/src/providers/azure.ts",
+    "ai/src/providers/baseten.ts",
+    "ai/src/providers/cerebras.ts",
+    "ai/src/providers/cloudflare-ai-gateway.ts",
+    "ai/src/providers/cloudflare-workers-ai.ts",
+    "ai/src/providers/deepinfra.ts",
+    "ai/src/providers/deepseek.ts",
+    "ai/src/providers/digitalocean.ts",
+    "ai/src/providers/fireworks.ts",
+    "ai/src/providers/google-vertex.ts",
+    "ai/src/providers/groq.ts",
+    "ai/src/providers/meta/chat.ts",
+    "ai/src/providers/meta/images.ts"
+   ],
+   "tests": [
+    "ai/test/cache-policy.test.ts",
+    "ai/test/provider/anthropic-compaction.test.ts",
+    "ai/test/provider/anthropic-messages.test.ts",
+    "ai/test/provider/azure.recorded.test.ts",
+    "ai/test/provider/azure.test.ts",
+    "ai/test/provider/bedrock-converse-cache.recorded.test.ts",
+    "ai/test/provider/bedrock-converse-cache.test.ts",
+    "ai/test/provider/bedrock-converse-options.recorded.test.ts",
+    "ai/test/provider/bedrock-converse-options.test.ts",
+    "ai/test/provider/bedrock-converse-thinking-binding.recorded.test.ts",
+    "ai/test/provider/bedrock-converse-thinking-binding.test.ts",
+    "ai/test/provider/bedrock-converse.test.ts",
+    "ai/test/provider/bedrock-mantle.test.ts",
+    "ai/test/provider/bedrock-mistral-ids.test.ts",
+    "ai/test/provider/cloudflare-workers-ai-images.recorded.test.ts",
+    "ai/test/provider/cloudflare-workers-ai-images.test.ts",
+    "ai/test/provider/cloudflare.test.ts",
+    "ai/test/provider/digitalocean.recorded.test.ts",
+    "ai/test/provider/digitalocean.test.ts",
+    "ai/test/provider/google-vertex-interactions.test.ts",
+    "ai/test/provider/google-vertex.recorded.test.ts",
+    "ai/test/provider/google-vertex.test.ts",
+    "ai/test/provider/groq.recorded.test.ts",
+    "ai/test/provider/groq.test.ts",
+    "ai/test/provider/responses-routes.recorded.test.ts"
+   ],
+   "id": "t21-085"
+  },
+  {
+   "tier": 21,
+   "src": [
+    "ai/src/providers/meta/messages.ts",
+    "ai/src/providers/meta/responses.ts",
+    "ai/src/providers/openai-compatible.ts",
+    "ai/src/providers/openai.ts",
+    "ai/src/providers/opencode.ts",
+    "ai/src/providers/togetherai.ts",
+    "ai/src/providers/xai.ts",
+    "core/src/session/search-build.ts"
+   ],
+   "tests": [
+    "ai/test/compaction-http.test.ts",
+    "ai/test/compaction.test.ts",
+    "ai/test/decision.test.ts",
+    "ai/test/effort-updates.test.ts",
+    "ai/test/error-partial.test.ts",
+    "ai/test/executor.test.ts",
+    "ai/test/generate-object.test.ts",
+    "ai/test/http-hooks.test.ts",
+    "ai/test/http-timeout.test.ts",
+    "ai/test/job-outcomes.test.ts",
+    "ai/test/keyless-auth.test.ts",
+    "ai/test/llm.test.ts",
+    "ai/test/media-input.test.ts",
+    "ai/test/media.test.ts",
+    "ai/test/promise.test.ts",
+    "ai/test/provider.test.ts",
+    "ai/test/request-encoding.test.ts",
+    "ai/test/request-transport.test.ts",
+    "ai/test/speech.test.ts",
+    "ai/test/testing.test.ts",
+    "ai/test/tool-updates.test.ts",
+    "ai/test/transcription.test.ts",
+    "ai/test/video.test.ts",
+    "ai/test/provider/checkpoint.test.ts",
+    "ai/test/provider/compaction-websocket.test.ts",
+    "ai/test/provider/compaction.test.ts",
+    "ai/test/provider/conversation-lowering.test.ts",
+    "ai/test/provider/decision.recorded.test.ts",
+    "ai/test/provider/embedding.recorded.test.ts",
+    "ai/test/provider/error-retention.test.ts",
+    "ai/test/provider/explicit-compaction.test.ts",
+    "ai/test/provider/freeform-tools.test.ts",
+    "ai/test/provider/gemini-openai-chat.recorded.test.ts",
+    "ai/test/provider/golden.recorded.test.ts",
+    "ai/test/provider/image-detail.test.ts",
+    "ai/test/provider/meta-capabilities.test.ts",
+    "ai/test/provider/native-providers.test.ts",
+    "ai/test/provider/open-responses-errors.test.ts",
+    "ai/test/provider/open-responses-replay.test.ts",
+    "ai/test/provider/openai-chat-reasoning.recorded.test.ts",
+    "ai/test/provider/openai-chat.test.ts",
+    "ai/test/provider/openai-compatible-responses.test.ts",
+    "ai/test/provider/openai-images.recorded.test.ts",
+    "ai/test/provider/openai-responses-cache.recorded.test.ts",
+    "ai/test/provider/openai-responses-images.recorded.test.ts",
+    "ai/test/provider/openai-responses-websocket.recorded.test.ts",
+    "ai/test/provider/openai-responses.test.ts",
+    "ai/test/provider/openai-speech.recorded.test.ts",
+    "ai/test/provider/openai-transcription.recorded.test.ts",
+    "ai/test/provider/opencode.recorded.test.ts",
+    "ai/test/provider/opencode.test.ts",
+    "ai/test/provider/pdf.recorded.test.ts",
+    "ai/test/provider/venice.test.ts",
+    "ai/test/provider/xai-images.recorded.test.ts",
+    "ai/test/provider/xai-images.test.ts",
+    "ai/test/provider/xai-responses.test.ts",
+    "ai/test/provider/xai-video.recorded.test.ts",
+    "core/test/session-checkpoint-transport.test.ts",
+    "core/test/session-model-transport-live.test.ts"
+   ],
+   "id": "t21-086"
+  },
+  {
+   "tier": 22,
+   "src": [
+    "ai/src/providers/amazon-bedrock/mantle/chat.ts",
+    "ai/src/providers/amazon-bedrock/mantle/messages.ts",
+    "ai/src/providers/amazon-bedrock/mantle/responses.ts",
+    "ai/src/providers/azure/chat.ts",
+    "ai/src/providers/azure/embeddings.ts",
+    "ai/src/providers/azure/images.ts",
+    "ai/src/providers/azure/messages.ts",
+    "ai/src/providers/azure/responses.ts",
+    "ai/src/providers/baseten/decisions.ts",
+    "ai/src/providers/cloudflare-ai-gateway/decisions.ts",
+    "ai/src/providers/cloudflare-workers-ai/decisions.ts",
+    "ai/src/providers/cloudflare-workers-ai/images.ts",
+    "ai/src/providers/deepinfra/embeddings.ts",
+    "ai/src/providers/digitalocean/decisions.ts"
+   ],
+   "tests": [],
+   "id": "t22-087"
+  },
+  {
+   "tier": 22,
+   "src": [
+    "ai/src/providers/digitalocean/embeddings.ts",
+    "ai/src/providers/digitalocean/images.ts",
+    "ai/src/providers/digitalocean/responses.ts",
+    "ai/src/providers/fireworks/embeddings.ts",
+    "ai/src/providers/google-vertex/chat.ts",
+    "ai/src/providers/google-vertex/embeddings.ts",
+    "ai/src/providers/google-vertex/gemini.ts",
+    "ai/src/providers/google-vertex/images.ts",
+    "ai/src/providers/google-vertex/interactions.ts",
+    "ai/src/providers/google-vertex/messages.ts",
+    "ai/src/providers/google-vertex/mistral.ts",
+    "ai/src/providers/google-vertex/responses.ts",
+    "ai/src/providers/google-vertex/speech.ts",
+    "ai/src/providers/google-vertex/transcriptions.ts"
+   ],
+   "tests": [
+    "ai/test/embedding.test.ts"
+   ],
+   "id": "t22-088"
+  },
+  {
+   "tier": 22,
+   "src": [
+    "ai/src/providers/index.ts",
+    "ai/src/providers/openai-compatible/decisions.ts",
+    "ai/src/providers/openai-compatible/embeddings.ts",
+    "ai/src/providers/openai-compatible/images.ts",
+    "ai/src/providers/openai-compatible/speech.ts",
+    "ai/src/providers/openai-compatible/transcriptions.ts",
+    "ai/src/providers/openai/chat.ts",
+    "ai/src/providers/openai/decisions.ts",
+    "ai/src/providers/openai/embeddings.ts",
+    "ai/src/providers/openai/images.ts",
+    "ai/src/providers/openai/responses.ts",
+    "ai/src/providers/openai/speech.ts",
+    "ai/src/providers/openai/transcriptions.ts",
+    "ai/src/providers/opencode/decisions.ts"
+   ],
+   "tests": [
+    "ai/test/image.test.ts",
+    "ai/test/provider/media-entrypoints.test.ts"
+   ],
+   "id": "t22-089"
+  },
+  {
+   "tier": 22,
+   "src": [
+    "ai/src/providers/opencode/transcriptions.ts",
+    "ai/src/providers/xai/images.ts",
+    "ai/src/providers/xai/videos.ts"
+   ],
+   "tests": [],
+   "id": "t22-090"
+  },
+  {
+   "tier": 23,
+   "src": [
+    "ai/src/providers.ts",
+    "ai/src/providers/amazon-bedrock/mantle.ts",
+    "ai/src/providers/google-vertex-messages.ts"
+   ],
+   "tests": [
+    "ai/test/exports.test.ts",
+    "ai/test/provider-package.test.ts",
+    "core/test/session-compaction-transport.test.ts"
+   ],
+   "id": "t23-091"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/agent.ts",
+    "core/src/aisdk-native.ts"
+   ],
+   "tests": [
+    "core/test/session-runner-message.test.ts",
+    "core/test/codemode/agents.test.ts",
+    "core/test/plugin/provider-opencode-watches.test.ts"
+   ],
+   "id": "t24-092"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/aisdk.ts"
+   ],
+   "tests": [
+    "core/test/model-resolver.test.ts"
+   ],
+   "id": "t24-093"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/artifact.ts"
+   ],
+   "tests": [],
+   "id": "t24-094"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/automation.ts"
+   ],
+   "tests": [],
+   "id": "t24-095"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/automation/author.ts",
+    "core/src/automation/code.ts",
+    "core/src/automation/event.ts",
+    "core/src/automation/shell.ts",
+    "core/src/bus.ts"
+   ],
+   "tests": [],
+   "id": "t24-096"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/codemode/bun.ts",
+    "core/src/codemode/diffs.ts",
+    "core/src/codemode/fetch.ts",
+    "core/src/codemode/job.ts",
+    "core/src/codemode/path.ts"
+   ],
+   "tests": [
+    "core/test/codemode/diffs.test.ts",
+    "core/test/codemode/fetch.test.ts"
+   ],
+   "id": "t24-097"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/codemode/repl.ts"
+   ],
+   "tests": [],
+   "id": "t24-098"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/codemode/snapshot-sweep.ts",
+    "core/src/codemode/sql.ts"
+   ],
+   "tests": [],
+   "id": "t24-099"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/codemode/tool.ts"
+   ],
+   "tests": [
+    "core/test/codemode/durable.test.ts",
+    "core/test/codemode/idempotent.test.ts"
+   ],
+   "id": "t24-100"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/command.ts",
+    "core/src/config.ts",
+    "core/src/config/discovery.ts"
+   ],
+   "tests": [],
+   "id": "t24-101"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/config/normalize.ts",
+    "core/src/config/plugin/agent.ts",
+    "core/src/config/plugin/command.ts",
+    "core/src/config/plugin/entry-observer.ts"
+   ],
+   "tests": [
+    "core/test/config/entry-observer.test.ts",
+    "core/test/config/normalization.test.ts"
+   ],
+   "id": "t24-102"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/config/plugin/formatter.ts",
+    "core/src/config/plugin/instruction.ts",
+    "core/src/config/plugin/mcp.ts",
+    "core/src/config/plugin/observers.ts",
+    "core/src/config/plugin/policy.ts",
+    "core/src/config/plugin/provider.ts",
+    "core/src/config/plugin/reference.ts",
+    "core/src/config/plugin/session-search.ts",
+    "core/src/config/plugin/skill-file.ts",
+    "core/src/config/plugin/skill.ts"
+   ],
+   "tests": [
+    "core/test/config/websearch.test.ts"
+   ],
+   "id": "t24-103"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/config/plugin/source.ts",
+    "core/src/config/watch.ts",
+    "core/src/console-access.ts",
+    "core/src/credential.ts",
+    "core/src/credential/sql.ts",
+    "core/src/environment/driver.ts",
+    "core/src/environment/exec-defaults.ts",
+    "core/src/environment/index.ts"
+   ],
+   "tests": [
+    "core/test/credential-refresh.test.ts",
+    "core/test/config/watch.test.ts",
+    "core/test/plugin/provider-github-copilot.test.ts"
+   ],
+   "id": "t24-104"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/environment/local.ts",
+    "core/src/environment/memory.ts",
+    "core/src/environment/path.ts",
+    "core/src/environment/workspace-connector.ts",
+    "core/src/environments.ts",
+    "core/src/file-access.ts",
+    "core/src/file-mutation.ts"
+   ],
+   "tests": [],
+   "id": "t24-105"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/file-write.ts",
+    "core/src/filesystem.ts",
+    "core/src/filesystem/location-watcher.ts",
+    "core/src/filesystem/search.ts",
+    "core/src/flag.ts",
+    "core/src/form.ts",
+    "core/src/formatter.ts"
+   ],
+   "tests": [],
+   "id": "t24-106"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/generate.ts",
+    "core/src/github-copilot/models.ts",
+    "core/src/image.ts",
+    "core/src/image/photon-normalize.ts",
+    "core/src/image/photon-worker.ts",
+    "core/src/image/photon.ts"
+   ],
+   "tests": [
+    "core/test/image-photon.test.ts"
+   ],
+   "id": "t24-107"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/instance.ts",
+    "core/src/instance/service.ts",
+    "core/src/instruction-discovery.ts",
+    "core/src/instructions/builtins.ts",
+    "core/src/integration.ts"
+   ],
+   "tests": [
+    "core/test/credential.test.ts",
+    "core/test/integration-refresh.test.ts",
+    "core/test/plugin/provider-cloudflare-workers-ai.test.ts"
+   ],
+   "id": "t24-108"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/job.ts",
+    "core/src/job/list.ts",
+    "core/src/job/recovery.ts",
+    "core/src/job/sql.ts",
+    "core/src/location-lifecycle.ts",
+    "core/src/location-service-map.ts",
+    "core/src/location.ts"
+   ],
+   "tests": [
+    "core/test/codemode/execute-durable.test.ts"
+   ],
+   "id": "t24-109"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/machine/driver.ts",
+    "core/src/machine/frames.ts",
+    "core/src/machine/index.ts"
+   ],
+   "tests": [
+    "core/test/machine.test.ts"
+   ],
+   "id": "t24-110"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/machine/instructions.ts",
+    "core/src/machine/link.ts",
+    "core/src/machine/machines.ts",
+    "core/src/machine/sql.ts"
+   ],
+   "tests": [],
+   "id": "t24-111"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/managed-policy.ts"
+   ],
+   "tests": [],
+   "id": "t24-112"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/mcp/client.ts"
+   ],
+   "tests": [
+    "core/test/mcp/events.test.ts",
+    "core/test/mcp/list-changed.test.ts",
+    "core/test/mcp/quirks.test.ts"
+   ],
+   "id": "t24-113"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/mcp/connection.ts"
+   ],
+   "tests": [],
+   "id": "t24-114"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/mcp/index.ts"
+   ],
+   "tests": [
+    "core/test/mcp/attach.test.ts",
+    "core/test/mcp/config.test.ts",
+    "core/test/mcp/lifecycle.test.ts"
+   ],
+   "id": "t24-115"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/mcp/instructions.ts",
+    "core/src/mcp/lifecycle.ts",
+    "core/src/mcp/oauth.ts"
+   ],
+   "tests": [],
+   "id": "t24-116"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/mcp/pool.ts",
+    "core/src/mcp/resilience.ts",
+    "core/src/mcp/stdio.ts",
+    "core/src/modal/models.ts"
+   ],
+   "tests": [
+    "core/test/mcp/pool.test.ts",
+    "core/test/mcp/resilience.test.ts",
+    "core/test/mcp/stdio.test.ts"
+   ],
+   "id": "t24-117"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/model-resolver.ts",
+    "core/src/model.ts"
+   ],
+   "tests": [],
+   "id": "t24-118"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/models-dev.ts",
+    "core/src/models-dev/bundled.ts"
+   ],
+   "tests": [],
+   "id": "t24-119"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/permission.ts",
+    "core/src/persistent-pty.ts",
+    "core/src/persistent-pty/index.ts"
+   ],
+   "tests": [
+    "core/test/file-access-path.test.ts",
+    "core/test/file-write.test.ts"
+   ],
+   "id": "t24-120"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/plugin.ts",
+    "core/src/plugin/agent.ts",
+    "core/src/plugin/command.ts",
+    "core/src/plugin/home-memory.ts"
+   ],
+   "tests": [],
+   "id": "t24-121"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/plugin/host.ts",
+    "core/src/plugin/instance.ts",
+    "core/src/plugin/internal.ts"
+   ],
+   "tests": [
+    "core/test/config/session-search.test.ts",
+    "core/test/plugin/automation.test.ts"
+   ],
+   "id": "t24-122"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/plugin/mcp-skill.ts",
+    "core/src/plugin/models-dev.ts",
+    "core/src/plugin/module.ts",
+    "core/src/plugin/plan.ts",
+    "core/src/plugin/provider.ts",
+    "core/src/plugin/provider/amazon-bedrock.ts",
+    "core/src/plugin/provider/attribution.ts"
+   ],
+   "tests": [
+    "core/test/plugin/provider-gitlab-oauth.test.ts"
+   ],
+   "id": "t24-123"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/plugin/provider/azure.ts",
+    "core/src/plugin/provider/chatgpt.ts",
+    "core/src/plugin/provider/claude-agent/aisdk.ts",
+    "core/src/plugin/provider/claude-agent/index.ts",
+    "core/src/plugin/provider/claude-agent/instructions.ts",
+    "core/src/plugin/provider/claude-agent/integration.ts"
+   ],
+   "tests": [],
+   "id": "t24-124"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/plugin/provider/claude-agent/provider.ts",
+    "core/src/plugin/provider/claude-agent/session.ts",
+    "core/src/plugin/provider/claude-agent/websearch.ts",
+    "core/src/plugin/provider/cloudflare-ai-gateway.ts",
+    "core/src/plugin/provider/cloudflare-workers-ai.ts",
+    "core/src/plugin/provider/configured.ts",
+    "core/src/plugin/provider/credential-settings.ts",
+    "core/src/plugin/provider/digitalocean.ts"
+   ],
+   "tests": [
+    "core/test/plugin/provider-digitalocean.test.ts"
+   ],
+   "id": "t24-125"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/plugin/provider/github-copilot.ts",
+    "core/src/plugin/provider/gitlab.ts"
+   ],
+   "tests": [],
+   "id": "t24-126"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/plugin/provider/google-ai-plan.ts",
+    "core/src/plugin/provider/google-vertex.ts",
+    "core/src/plugin/provider/lmstudio.ts",
+    "core/src/plugin/provider/local.ts",
+    "core/src/plugin/provider/modal.ts",
+    "core/src/plugin/provider/ollama.ts",
+    "core/src/plugin/provider/openai-context-caps.ts",
+    "core/src/plugin/provider/openai-subscription-models.ts"
+   ],
+   "tests": [
+    "core/test/plugin/provider-google-ai-plan.test.ts"
+   ],
+   "id": "t24-127"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/plugin/provider/openai.ts",
+    "core/src/plugin/provider/opencode-artifacts.ts"
+   ],
+   "tests": [],
+   "id": "t24-128"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/plugin/provider/opencode-watches.ts"
+   ],
+   "tests": [
+    "core/test/plugin/provider-opencode-artifacts.test.ts"
+   ],
+   "id": "t24-129"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/plugin/provider/opencode.ts",
+    "core/src/plugin/provider/openrouter.ts",
+    "core/src/plugin/provider/poe.ts",
+    "core/src/plugin/provider/refresh.ts",
+    "core/src/plugin/provider/sap-ai-core.ts"
+   ],
+   "tests": [],
+   "id": "t24-130"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/plugin/provider/snowflake-cortex.ts",
+    "core/src/plugin/provider/vllm.ts",
+    "core/src/plugin/provider/xai.ts",
+    "core/src/plugin/sdk.ts",
+    "core/src/plugin/skill.ts",
+    "core/src/plugin/supervisor.ts",
+    "core/src/plugin/tool-input-repair.ts"
+   ],
+   "tests": [],
+   "id": "t24-131"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/plugin/vcs/git.ts",
+    "core/src/plugin/vcs/hg.ts",
+    "core/src/plugin/verbosity.ts",
+    "core/src/plugin/warming.ts"
+   ],
+   "tests": [
+    "core/test/vcs-hg.test.ts",
+    "core/test/vcs.test.ts"
+   ],
+   "id": "t24-132"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/project.ts",
+    "core/src/provider.ts"
+   ],
+   "tests": [
+    "core/test/aisdk-native.test.ts",
+    "core/test/model-plugins.test.ts",
+    "core/test/model.test.ts",
+    "core/test/provider.test.ts",
+    "core/test/session-live-text.test.ts",
+    "core/test/config/provider.test.ts",
+    "core/test/github-copilot/models.test.ts",
+    "core/test/modal/models.test.ts",
+    "core/test/plugin/host-model.test.ts",
+    "core/test/plugin/identity.test.ts",
+    "core/test/plugin/optimize.test.ts",
+    "core/test/plugin/provider-amazon-bedrock.test.ts",
+    "core/test/plugin/provider-cerebras.test.ts",
+    "core/test/plugin/provider-cloudflare-ai-gateway.test.ts",
+    "core/test/plugin/provider-databricks.test.ts",
+    "core/test/plugin/provider-gitlab.test.ts",
+    "core/test/plugin/provider-google-vertex.test.ts",
+    "core/test/plugin/provider-kilo.test.ts",
+    "core/test/plugin/provider-llmgateway.test.ts",
+    "core/test/plugin/provider-lmstudio.test.ts",
+    "core/test/plugin/provider-nvidia.test.ts",
+    "core/test/plugin/provider-ollama.test.ts",
+    "core/test/plugin/provider-openai-context-caps.test.ts",
+    "core/test/plugin/provider-openrouter.test.ts",
+    "core/test/plugin/provider-poe.test.ts",
+    "core/test/plugin/provider-sap-ai-core.test.ts",
+    "core/test/plugin/provider-vllm.test.ts",
+    "core/test/plugin/provider-xai.test.ts",
+    "core/test/plugin/provider-zenmux.test.ts"
+   ],
+   "id": "t24-133"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/pty.ts",
+    "core/src/push/list.ts",
+    "core/src/push/sender.ts",
+    "core/src/reference.ts",
+    "core/src/reference/instructions.ts"
+   ],
+   "tests": [
+    "core/test/push-list.test.ts",
+    "core/test/push-sender.test.ts",
+    "core/test/plugin/push-send.test.ts",
+    "core/test/pty/info-schema.test.ts"
+   ],
+   "id": "t24-134"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/ripgrep.ts",
+    "core/src/rpc.ts",
+    "core/src/session.ts",
+    "core/src/session/background.ts"
+   ],
+   "tests": [
+    "core/test/plugin-failure.test.ts",
+    "core/test/plugin.test.ts",
+    "core/test/session-background.test.ts",
+    "core/test/plugin/goal-watchdog.test.ts",
+    "core/test/plugin/plan.test.ts",
+    "core/test/plugin/provider-azure.test.ts",
+    "core/test/plugin/session-compact.test.ts",
+    "core/test/plugin/session-form.test.ts",
+    "core/test/plugin/session-list.test.ts",
+    "core/test/plugin/session-remove.test.ts",
+    "core/test/plugin/session-update.test.ts",
+    "core/test/plugin/tool-input-repair.test.ts",
+    "core/test/plugin/verbosity.test.ts",
+    "core/test/plugin/warming.test.ts"
+   ],
+   "id": "t24-135"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/session/blob.ts",
+    "core/src/session/command.ts",
+    "core/src/session/compaction-background.ts",
+    "core/src/session/compaction-subagents.ts"
+   ],
+   "tests": [],
+   "id": "t24-136"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/session/compaction.ts"
+   ],
+   "tests": [],
+   "id": "t24-137"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/session/context.ts",
+    "core/src/session/cwd-instructions.ts",
+    "core/src/session/cwd-store.ts",
+    "core/src/session/cwd.ts",
+    "core/src/session/diff.ts",
+    "core/src/session/execution.ts",
+    "core/src/session/execution/subagent-report.ts",
+    "core/src/session/generate.ts"
+   ],
+   "tests": [],
+   "id": "t24-138"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/session/history.ts",
+    "core/src/session/inbox.ts",
+    "core/src/session/info.ts",
+    "core/src/session/instruction-entry.ts"
+   ],
+   "tests": [
+    "core/test/plugin/provider/claude-agent/plugin.test.ts"
+   ],
+   "id": "t24-139"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/session/instruction-state.ts",
+    "core/src/session/instructions.ts",
+    "core/src/session/interaction-settlement.ts",
+    "core/src/session/media-limit.ts"
+   ],
+   "tests": [
+    "core/test/plugin/session-instructions.test.ts"
+   ],
+   "id": "t24-140"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/session/model-request.ts",
+    "core/src/session/move.ts"
+   ],
+   "tests": [
+    "core/test/session-model-request.test.ts",
+    "core/test/plugin/provider-snowflake-cortex.test.ts"
+   ],
+   "id": "t24-141"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/session/projector.ts"
+   ],
+   "tests": [],
+   "id": "t24-142"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/session/prompt.ts",
+    "core/src/session/revert.ts",
+    "core/src/session/run-coordinator.ts",
+    "core/src/session/runner/index.ts",
+    "core/src/session/runner/live-tool-metadata.ts",
+    "core/src/session/runner/llm.ts"
+   ],
+   "tests": [
+    "core/test/session-inbox-plan.test.ts",
+    "core/test/session-live-tool-metadata.test.ts",
+    "core/test/session-run-coordinator.test.ts"
+   ],
+   "id": "t24-143"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/session/runner/model.ts",
+    "core/src/session/runner/publish-stream-event.ts",
+    "core/src/session/runner/retry.ts",
+    "core/src/session/runner/step.ts"
+   ],
+   "tests": [
+    "core/test/media-limit.test.ts",
+    "core/test/session-model-request-hooks.test.ts",
+    "core/test/plugin/provider-openai.test.ts"
+   ],
+   "id": "t24-144"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/session/runner/to-llm-message.ts",
+    "core/src/session/search.ts"
+   ],
+   "tests": [],
+   "id": "t24-145"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/session/session.ts",
+    "core/src/session/shell.ts",
+    "core/src/session/skill.ts",
+    "core/src/session/sql.ts",
+    "core/src/session/stop-tree.ts",
+    "core/src/session/store.ts",
+    "core/src/session/subagent-completion.ts",
+    "core/src/session/subagent-depth.ts",
+    "core/src/session/subagent-job.ts",
+    "core/src/session/synthetic.ts",
+    "core/src/session/thinking-signature.ts"
+   ],
+   "tests": [
+    "core/test/session-search-index.test.ts",
+    "core/test/subagent-completion.test.ts",
+    "core/test/codemode/repl.test.ts"
+   ],
+   "id": "t24-146"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/session/title.ts",
+    "core/src/session/to-session-error.ts"
+   ],
+   "tests": [
+    "core/test/session-error.test.ts",
+    "core/test/session-runner-retry.test.ts",
+    "core/test/plugin/provider-chatgpt.test.ts"
+   ],
+   "id": "t24-147"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/shell.ts"
+   ],
+   "tests": [],
+   "id": "t24-148"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/shell/capture.ts",
+    "core/src/shell/parse.ts",
+    "core/src/shell/permissions.ts",
+    "core/src/shell/select.ts"
+   ],
+   "tests": [
+    "core/test/shell-parse-compatibility.test.ts",
+    "core/test/shell-parse-parity.test.ts",
+    "core/test/shell-parse-syntax.test.ts",
+    "core/test/shell-parse.test.ts",
+    "core/test/shell.test.ts",
+    "core/test/shell-scan/bash-syntax.test.ts",
+    "core/test/shell-scan/compound-parity.test.ts",
+    "core/test/shell-scan/oracle.test.ts",
+    "core/test/shell-scan/parity-regressions.test.ts",
+    "core/test/shell-scan/redirect.test.ts"
+   ],
+   "id": "t24-149"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/skill.ts",
+    "core/src/skill/instructions.ts",
+    "core/src/snapshot.ts",
+    "core/src/tool-output.ts"
+   ],
+   "tests": [
+    "core/test/session-owned.test.ts",
+    "core/test/mcp/capability.test.ts",
+    "core/test/mcp/skills.test.ts"
+   ],
+   "id": "t24-150"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/tool.ts",
+    "core/src/tool/mcp.ts"
+   ],
+   "tests": [
+    "core/test/codemode/machine-paths.test.ts",
+    "core/test/mcp/app.test.ts",
+    "core/test/plugin/permission-assert.test.ts",
+    "core/test/plugin/promise-tool.test.ts",
+    "core/test/plugin/tool-input-repair-integration.test.ts"
+   ],
+   "id": "t24-151"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/tool/plugin/artifact.ts",
+    "core/src/tool/plugin/automation.ts",
+    "core/src/tool/plugin/cancel.ts",
+    "core/src/tool/plugin/cd.ts",
+    "core/src/tool/plugin/classify.ts"
+   ],
+   "tests": [],
+   "id": "t24-152"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/tool/plugin/codemode-agents.ts",
+    "core/src/tool/plugin/edit.ts",
+    "core/src/tool/plugin/glob.ts",
+    "core/src/tool/plugin/grep.ts"
+   ],
+   "tests": [],
+   "id": "t24-153"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/tool/plugin/image-generate.ts",
+    "core/src/tool/plugin/machine.ts",
+    "core/src/tool/plugin/mcp-events.ts",
+    "core/src/tool/plugin/mcp-resource.ts",
+    "core/src/tool/plugin/opencode.ts"
+   ],
+   "tests": [
+    "core/test/tool-image-generate.test.ts",
+    "core/test/mcp/tool.test.ts"
+   ],
+   "id": "t24-154"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/tool/plugin/patch.ts",
+    "core/src/tool/plugin/question.ts",
+    "core/src/tool/plugin/read.ts",
+    "core/src/tool/plugin/session-interrupt.ts",
+    "core/src/tool/plugin/session-search.ts"
+   ],
+   "tests": [
+    "core/test/tool-session-search.test.ts"
+   ],
+   "id": "t24-155"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/tool/plugin/shell.ts",
+    "core/src/tool/plugin/skill.ts",
+    "core/src/tool/plugin/subagent.ts",
+    "core/src/tool/plugin/todo.ts"
+   ],
+   "tests": [],
+   "id": "t24-156"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/tool/plugin/video-generate.ts",
+    "core/src/tool/plugin/webfetch.ts",
+    "core/src/tool/plugin/websearch.ts",
+    "core/src/tool/plugin/write.ts",
+    "core/src/tool/read-filesystem.ts"
+   ],
+   "tests": [
+    "core/test/tool-media-target-environment.test.ts",
+    "core/test/tool-read-filesystem.test.ts",
+    "core/test/tool-video-generate.test.ts"
+   ],
+   "id": "t24-157"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/tool/runtime.ts",
+    "core/src/tool/search.ts",
+    "core/src/usage-limits.ts",
+    "core/src/v1/config/migrate.ts"
+   ],
+   "tests": [
+    "core/test/tool-execute.test.ts",
+    "core/test/tool-schema.test.ts",
+    "core/test/usage-limits.test.ts"
+   ],
+   "id": "t24-158"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/variant.ts",
+    "core/src/vcs.ts",
+    "core/src/video-generation.ts"
+   ],
+   "tests": [
+    "core/test/generate.test.ts",
+    "core/test/variant.test.ts"
+   ],
+   "id": "t24-159"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/voice.ts",
+    "core/src/websearch.ts",
+    "core/src/wellknown.ts",
+    "core/src/wellknown/plugin.ts"
+   ],
+   "tests": [
+    "core/test/voice.test.ts",
+    "core/test/websearch.test.ts",
+    "core/test/wellknown.test.ts",
+    "core/test/config/policy.test.ts",
+    "core/test/plugin/provider-opencode.test.ts",
+    "core/test/plugin/websearch.test.ts",
+    "core/test/plugin/provider/claude-agent/websearch.test.ts"
+   ],
+   "id": "t24-160"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/workspace.ts",
+    "core/src/workspace/driver.ts",
+    "core/src/workspace/provider.ts"
+   ],
+   "tests": [
+    "core/test/location-filesystem.test.ts",
+    "core/test/shared-schema.test.ts",
+    "core/test/tool-opencode.test.ts",
+    "core/test/pty/ticket.test.ts"
+   ],
+   "id": "t24-161"
+  },
+  {
+   "tier": 24,
+   "src": [
+    "core/src/worktree.ts",
+    "core/src/worktree/git.ts",
+    "core/src/worktree/strategies.ts"
+   ],
+   "tests": [],
+   "id": "t24-162"
+  },
+  {
+   "tier": 25,
+   "src": [
+    "core/src/database/v1-migration.bun.ts",
+    "core/src/event-logger.ts"
+   ],
+   "tests": [],
+   "id": "t25-163"
+  },
+  {
+   "tier": 25,
+   "src": [
+    "core/src/filesystem/file-watch.ts",
+    "core/src/location-activity.ts",
+    "core/src/location-services.ts",
+    "core/src/machine/iroh.ts",
+    "core/src/machine/worker-client.ts"
+   ],
+   "tests": [
+    "core/test/worker-client.test.ts"
+   ],
+   "id": "t25-164"
+  },
+  {
+   "tier": 25,
+   "src": [
+    "core/src/push/watcher.ts",
+    "core/src/session/context-usage.ts"
+   ],
+   "tests": [
+    "core/test/push-watcher.test.ts"
+   ],
+   "id": "t25-165"
+  },
+  {
+   "tier": 25,
+   "src": [
+    "core/src/session/execution/restart.ts"
+   ],
+   "tests": [],
+   "id": "t25-166"
+  },
+  {
+   "tier": 25,
+   "src": [
+    "core/src/session/stats.ts",
+    "core/src/session/transfer.ts"
+   ],
+   "tests": [],
+   "id": "t25-167"
+  },
+  {
+   "tier": 26,
+   "src": [
+    "core/src/effect/app-node-builder.ts"
+   ],
+   "tests": [
+    "core/test/agent.test.ts",
+    "core/test/aisdk.test.ts",
+    "core/test/artifact.test.ts",
+    "core/test/automation-event.test.ts",
+    "core/test/automation-shell.test.ts",
+    "core/test/automation.test.ts",
+    "core/test/blob-store.test.ts",
+    "core/test/boot-work.test.ts",
+    "core/test/browser-attach.test.ts",
+    "core/test/browser-idle.test.ts",
+    "core/test/bus-session-routing.test.ts",
+    "core/test/bus-unpersisted.test.ts",
+    "core/test/bus.test.ts",
+    "core/test/catalog.test.ts",
+    "core/test/codemode-agents-e2e.test.ts",
+    "core/test/codemode-execute-options.test.ts",
+    "core/test/codemode-script-diffs.test.ts",
+    "core/test/codemode.test.ts",
+    "core/test/command.test.ts",
+    "core/test/durable-tool-restart.test.ts",
+    "core/test/environment.test.ts",
+    "core/test/environments.test.ts",
+    "core/test/event-logger.test.ts",
+    "core/test/file-access.test.ts",
+    "core/test/file-mutation.test.ts",
+    "core/test/flag.test.ts",
+    "core/test/form.test.ts",
+    "core/test/formatter-target-environment.test.ts",
+    "core/test/formatter.test.ts",
+    "core/test/image-resizer.test.ts",
+    "core/test/instance-vanilla.test.ts",
+    "core/test/instruction-discovery.test.ts",
+    "core/test/instruction-state.test.ts",
+    "core/test/integration.test.ts",
+    "core/test/job.test.ts",
+    "core/test/location-activity.test.ts",
+    "core/test/location-host.test.ts",
+    "core/test/location-layer.test.ts",
+    "core/test/location-missing-project.test.ts",
+    "core/test/location-retain.test.ts",
+    "core/test/location-services.test.ts",
+    "core/test/location.test.ts",
+    "core/test/machine-frames.test.ts",
+    "core/test/machine-instructions.test.ts",
+    "core/test/machine-join.test.ts",
+    "core/test/machine-link.test.ts",
+    "core/test/machine-path.test.ts",
+    "core/test/machines.test.ts",
+    "core/test/model-free.test.ts",
+    "core/test/models.test.ts",
+    "core/test/network-guard.test.ts",
+    "core/test/npm.test.ts",
+    "core/test/permission.test.ts",
+    "core/test/persistent-pty-session.test.ts",
+    "core/test/project-activate.test.ts",
+    "core/test/project-icon.test.ts",
+    "core/test/project.test.ts",
+    "core/test/reference-instructions.test.ts",
+    "core/test/reference.test.ts",
+    "core/test/repository-cache.test.ts",
+    "core/test/ripgrep.test.ts",
+    "core/test/rpc-handler-errors.test.ts",
+    "core/test/session-activation.test.ts",
+    "core/test/session-archive.test.ts",
+    "core/test/session-compact.test.ts",
+    "core/test/session-compaction.test.ts",
+    "core/test/session-context-api.test.ts",
+    "core/test/session-context-usage.test.ts",
+    "core/test/session-create.test.ts",
+    "core/test/session-cwd-instructions.test.ts",
+    "core/test/session-cwd.test.ts",
+    "core/test/session-decline-restart.test.ts",
+    "core/test/session-diff.test.ts",
+    "core/test/session-environment.test.ts",
+    "core/test/session-execution.test.ts",
+    "core/test/session-generate.test.ts",
+    "core/test/session-instructions.test.ts",
+    "core/test/session-list.test.ts",
+    "core/test/session-log.test.ts",
+    "core/test/session-move-fork.test.ts",
+    "core/test/session-move.test.ts",
+    "core/test/session-native-compaction.test.ts",
+    "core/test/session-native.test.ts",
+    "core/test/session-permission-decline.test.ts",
+    "core/test/session-projector.test.ts",
+    "core/test/session-prompt.test.ts",
+    "core/test/session-remove-permission.test.ts",
+    "core/test/session-remove.test.ts",
+    "core/test/session-revert.test.ts",
+    "core/test/session-runner-recorded.test.ts",
+    "core/test/session-runner-tool-events.test.ts",
+    "core/test/session-runner.test.ts",
+    "core/test/session-search-build.test.ts",
+    "core/test/session-search.test.ts",
+    "core/test/session-shell.test.ts",
+    "core/test/session-skill.test.ts",
+    "core/test/session-stats.test.ts",
+    "core/test/session-step-duplicate-tool-id.test.ts",
+    "core/test/session-step.test.ts",
+    "core/test/session-store.test.ts",
+    "core/test/session-title.test.ts",
+    "core/test/session-tool-progress.test.ts",
+    "core/test/session-view.test.ts",
+    "core/test/session-wait.test.ts",
+    "core/test/shared-cache.test.ts",
+    "core/test/shell-cleanup.test.ts",
+    "core/test/shell-daemon.test.ts",
+    "core/test/shell-lifetime.test.ts",
+    "core/test/shell-remote.test.ts",
+    "core/test/shell-restart.test.ts",
+    "core/test/shell-retention.test.ts",
+    "core/test/skill-discovery.test.ts",
+    "core/test/skill.test.ts",
+    "core/test/snapshot.test.ts",
+    "core/test/subagent-idle-e2e.test.ts",
+    "core/test/subagent-lifetime.test.ts",
+    "core/test/subagent-report.test.ts",
+    "core/test/tool-automation.test.ts",
+    "core/test/tool-cd.test.ts",
+    "core/test/tool-edit.test.ts",
+    "core/test/tool-machine.test.ts",
+    "core/test/tool-model-policy.test.ts",
+    "core/test/tool-output.test.ts",
+    "core/test/tool-patch-target-environment.test.ts",
+    "core/test/tool-patch.test.ts",
+    "core/test/tool-question.test.ts",
+    "core/test/tool-read.test.ts",
+    "core/test/tool-registry.test.ts",
+    "core/test/tool-search-target-environment.test.ts",
+    "core/test/tool-search.test.ts",
+    "core/test/tool-shell-target-environment.test.ts",
+    "core/test/tool-shell.test.ts",
+    "core/test/tool-skill.test.ts",
+    "core/test/tool-subagent.test.ts",
+    "core/test/tool-target-environment.test.ts",
+    "core/test/tool-todo.test.ts",
+    "core/test/tool-webfetch.test.ts",
+    "core/test/tool-websearch.test.ts",
+    "core/test/tool-write.test.ts",
+    "core/test/v1-migration.test.ts",
+    "core/test/video-generation.test.ts",
+    "core/test/workspace.test.ts",
+    "core/test/worktree.test.ts",
+    "core/test/codemode/instructions.test.ts",
+    "core/test/codemode/snapshot-file.test.ts",
+    "core/test/codemode/snapshot-sweep.test.ts",
+    "core/test/config/agent.test.ts",
+    "core/test/config/command-subagent.test.ts",
+    "core/test/config/command.test.ts",
+    "core/test/config/compaction.test.ts",
+    "core/test/config/config.test.ts",
+    "core/test/config/discovery.test.ts",
+    "core/test/config/image.test.ts",
+    "core/test/config/overlay.test.ts",
+    "core/test/config/reload.test.ts",
+    "core/test/config/shell.test.ts",
+    "core/test/config/skill.test.ts",
+    "core/test/config/snapshot.test.ts",
+    "core/test/config/tool-output.test.ts",
+    "core/test/filesystem/file-watch.test.ts",
+    "core/test/filesystem/location-watcher-policy.test.ts",
+    "core/test/filesystem/search.test.ts",
+    "core/test/filesystem/watcher.test.ts",
+    "core/test/instructions/builtins.test.ts",
+    "core/test/mcp/instructions.test.ts",
+    "core/test/mcp/oauth.test.ts",
+    "core/test/mcp/resilience-cache.test.ts",
+    "core/test/plugin/command.test.ts",
+    "core/test/plugin/goal.test.ts",
+    "core/test/plugin/home-memory.test.ts",
+    "core/test/plugin/internal-flag.test.ts",
+    "core/test/plugin/models-dev.test.ts",
+    "core/test/plugin/module.test.ts",
+    "core/test/plugin/promise-tool-cancel.test.ts",
+    "core/test/plugin/provider-dynamic.test.ts",
+    "core/test/plugin/skill.test.ts",
+    "core/test/plugin/supervisor-reload.test.ts",
+    "core/test/plugin/supervisor.test.ts",
+    "core/test/pty/pty-session.test.ts",
+    "core/test/skill/instructions.test.ts",
+    "core/test/effect/layer-node/node-build.test.ts"
+   ],
+   "id": "t26-168"
+  }
+ ],
+ "testsWithoutSubject": [
+  "util/test/global-roots.test.ts",
+  "util/src/process-signal.test.ts",
+  "core/test/effect-simplification-types.test.ts",
+  "core/test/machine-noise-workerd.test.ts",
+  "core/test/opencode-api-skill.test.ts",
+  "core/test/sqlite-bundle.test.ts",
+  "core/test/mcp/import-boundary.test.ts",
+  "core/test/pty/pty-windows.test.ts",
+  "core/test/plugin/provider/claude-agent/claude/recorder.test.ts"
+ ]
+}
