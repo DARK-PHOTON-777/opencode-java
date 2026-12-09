@@ -4,6 +4,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -63,12 +65,138 @@ public interface Effect<A, E> {
         return succeed(null);
     }
 
+    /// `Effect.void`
+    static <E> Effect<Void, E> void_() {
+        return succeed(null);
+    }
+
+    /// `Effect.fn("name")(body)`; `Effect.fn("name", body)` is the direct form.
+    static <A, E> Effect<A, E> fn(String name, Eff.Body<A> body) {
+        return Eff.fn(name, body);
+    }
+
+    static <A, E> Effect<A, E> fn(Eff.Body<A> body) {
+        return Eff.fn(body);
+    }
+
+    static <A, E> Effect<A, E> fnUntraced(Eff.Body<A> body) {
+        return Eff.fnUntraced(body);
+    }
+
+    static <A, E> Effect<A, E> gen(Eff.Body<A> body) {
+        return Eff.gen(body);
+    }
+
+    static <A, E> Effect<A, E> failCause(Cause<E> cause) {
+        return ctx -> Exit.failCause(cause);
+    }
+
+    /// Interrupts the running fiber.
+    static <A, E> Effect<A, E> interrupt() {
+        return ctx -> Exit.interrupt(Fiber.currentId());
+    }
+
+    static <A, E> Effect<A, E> uninterruptible(Effect<A, E> eff) {
+        return eff.uninterruptible();
+    }
+
+    static <A, E> Effect<A, E> interruptible(Effect<A, E> eff) {
+        return eff.interruptible();
+    }
+
+    static <A, E> Effect<A, E> onExit(Effect<A, E> eff, Function<Exit<A, E>, Effect<?, ?>> f) {
+        return eff.onExit(f);
+    }
+
+    // ------------------------------------------------------------------
+    // Services
+    // ------------------------------------------------------------------
+
+    static <S, E> Effect<S, E> service(Context.Tag<S> tag) {
+        return tag.asEffect();
+    }
+
+    static <S, E> Effect<Option<S>, E> serviceOption(Context.Tag<S> tag) {
+        return ctx -> Exit.succeed(ctx.getOptional(tag));
+    }
+
+    static <A, E, S> Effect<A, E> provideService(Effect<A, E> eff, Context.Tag<S> tag, S service) {
+        return provide(eff, Context.make(tag, service));
+    }
+
+    static <A, E> Effect<A, E> provide(Effect<A, E> eff, Layer<?> layer) {
+        return Layer.provideTo(eff, layer);
+    }
+
+    // ------------------------------------------------------------------
+    // Scopes and fibers
+    // ------------------------------------------------------------------
+
+    /// Runs `eff` with a fresh Scope that is closed (finalizers newest-first) when it completes.
+    static <A, E> Effect<A, E> scoped(Effect<A, E> eff) {
+        return ctx -> Scope.<A, E>use(eff, Scope.makeUnsafe()).runExit(ctx);
+    }
+
+    static <E> Effect<Void, E> addFinalizer(Function<Exit<?, ?>, Effect<?, ?>> fn) {
+        return ctx -> ctx.getOptional(Scope.TAG) instanceof Option.Some<Scope> s
+                ? s.value().<E>addFinalizer(fn).runExit(ctx)
+                : Exit.die(new IllegalStateException("No Scope in context"));
+    }
+
+    /// Acquires uninterruptibly and registers `release(a, exit)` on the ambient Scope.
+    static <A, E> Effect<A, E> acquireRelease(Effect<A, E> acquire, java.util.function.BiFunction<A, Exit<?, ?>, Effect<?, ?>> release) {
+        return ctx -> Fiber.uninterruptibly(() -> {
+            Exit<A, E> ex = Eff.run(acquire, ctx);
+            if (!(ex instanceof Exit.Success<A, E> ok)) return ex;
+            Exit<Void, Object> r = Effect.<Object>addFinalizer(x -> release.apply(ok.value(), x)).runExit(ctx);
+            return r instanceof Exit.Success ? ex : (Exit<A, E>) (Exit) r;
+        });
+    }
+
+    static <A, E, B> Effect<B, E> acquireUseRelease(Effect<A, E> acquire, Function<A, Effect<B, E>> use,
+            java.util.function.BiFunction<A, Exit<B, E>, Effect<?, ?>> release) {
+        return ctx -> {
+            Exit<A, E> ex = Fiber.uninterruptibly(() -> Eff.run(acquire, ctx));
+            if (!(ex instanceof Exit.Success<A, E> ok)) return Exit.retype(ex);
+            return use.apply(ok.value()).onExit(x -> release.apply(ok.value(), x)).runExit(ctx);
+        };
+    }
+
+    /// Forks a fiber supervised by the current fiber (interrupted when the parent ends).
+    static <A, E, E2> Effect<Fiber<A, E>, E2> fork(Effect<A, E> eff) {
+        return ctx -> Exit.succeed(Fiber.start(eff, ctx, true));
+    }
+
+    /// Forks an unsupervised fiber.
+    static <A, E, E2> Effect<Fiber<A, E>, E2> forkDaemon(Effect<A, E> eff) {
+        return ctx -> Exit.succeed(Fiber.start(eff, ctx, false));
+    }
+
+    /// Forks a fiber interrupted when `scope` closes.
+    static <A, E, E2> Effect<Fiber<A, E>, E2> forkIn(Effect<A, E> eff, Scope scope) {
+        return ctx -> {
+            Fiber<A, E> f = Fiber.start(eff, ctx, false);
+            scope.addFinalizerUnsafe(x -> f.<Object>interrupt());
+            return Exit.succeed(f);
+        };
+    }
+
+    /// Forks a fiber tied to the ambient Scope.
+    static <A, E, E2> Effect<Fiber<A, E>, E2> forkScoped(Effect<A, E> eff) {
+        return ctx -> {
+            Scope sc = ctx.getOption(Scope.TAG);
+            if (sc == null) return Exit.die(new IllegalStateException("No Scope in context"));
+            return Effect.<A, E, E2>forkIn(eff, sc).runExit(ctx);
+        };
+    }
+
     // ------------------------------------------------------------------
     // Combinators
     // ------------------------------------------------------------------
 
     default <B> Effect<B, E> map(Function<A, B> f) {
         return ctx -> Eff.<B, E>capture(() -> {
+            Fiber.checkpoint();
             Exit<A, E> ex = this.runExit(ctx);
             if (ex instanceof Exit.Success<A, E> s) return Exit.succeed(f.apply(s.value()));
             return Exit.retype(ex);
@@ -77,6 +205,7 @@ public interface Effect<A, E> {
 
     default <B> Effect<B, E> flatMap(Function<A, Effect<B, E>> f) {
         return ctx -> Eff.<B, E>capture(() -> {
+            Fiber.checkpoint();
             Exit<A, E> ex = this.runExit(ctx);
             if (ex instanceof Exit.Success<A, E> s) return f.apply(s.value()).runExit(ctx);
             return Exit.retype(ex);
@@ -145,11 +274,8 @@ public interface Effect<A, E> {
     default Effect<A, E> catchCause(Function<Cause<E>, Effect<A, E>> handler) {
         return ctx -> Eff.<A, E>capture(() -> {
             Exit<A, E> ex = this.runExit(ctx);
-            return switch (ex) {
-                case Exit.Success<A, E> s -> ex;
-                case Exit.Failure<A, E> fl -> handler.apply(Cause.fail(fl.error())).runExit(ctx);
-                case Exit.Die<A, E> d -> handler.apply(Cause.<E>die(d.defect())).runExit(ctx);
-            };
+            if (ex instanceof Exit.Success) return ex;
+            return handler.apply(ex.cause()).runExit(ctx);
         });
     }
 
@@ -181,21 +307,48 @@ public interface Effect<A, E> {
         });
     }
 
-    /// Always runs `finalizer` afterwards (like try/finally) and propagates the original outcome.
+    /// Always runs `finalizer` afterwards (like try/finally, uninterruptibly) and propagates the original outcome.
     default Effect<A, E> ensuring(Effect<?, ?> finalizer) {
+        return onExit(x -> finalizer);
+    }
+
+    /// Runs `f(exit)` uninterruptibly after this effect, whatever its outcome.
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    default Effect<A, E> onExit(Function<Exit<A, E>, Effect<?, ?>> f) {
         return ctx -> {
-            Exit<A, E> ex = Eff.<A, E>capture(() -> this.runExit(ctx));
-            Exit<?, ?> fx;
-            try {
-                fx = finalizer.runExit(ctx);
-            } catch (Throwable t) {
-                fx = Exit.die(t);
-            }
-            if (!(ex instanceof Exit.Die) && fx instanceof Exit.Die<?, ?> d) {
-                return Exit.die(d.defect());
-            }
-            return ex;
+            Exit<A, E> ex = Eff.<A, E>run(this, ctx);
+            Exit<?, ?> fx = Fiber.uninterruptibly(() -> {
+                try {
+                    return Eff.run((Effect) f.apply(ex), ctx);
+                } catch (Throwable t) {
+                    return Exit.die(Eff.defect(t));
+                }
+            });
+            if (fx instanceof Exit.Success) return ex;
+            if (ex instanceof Exit.Success) return (Exit) fx;
+            return Exit.failCause(Cause.combine(ex.cause(), (Cause) fx.cause()));
         };
+    }
+
+    default <B> Effect<A, E> tap(Function<A, Effect<B, E>> f) {
+        return flatMap(a -> f.apply(a).map(b -> a));
+    }
+
+    /// Reifies the outcome as a value.
+    default <E2> Effect<Exit<A, E>, E2> exit() {
+        return ctx -> Exit.succeed(Eff.<A, E>run(this, ctx));
+    }
+
+    default Effect<A, E> uninterruptible() {
+        return ctx -> Fiber.uninterruptibly(() -> this.runExit(ctx));
+    }
+
+    default Effect<A, E> interruptible() {
+        return ctx -> Fiber.interruptibly(() -> this.runExit(ctx));
+    }
+
+    default <S> Effect<A, E> provideService(Context.Tag<S> tag, S service) {
+        return provideService(this, tag, service);
     }
 
     // ------------------------------------------------------------------
@@ -240,6 +393,7 @@ public interface Effect<A, E> {
         return ctx -> Eff.<List<B>, E>capture(() -> {
             List<B> out = new ArrayList<>();
             for (T item : items) {
+                Fiber.checkpoint();
                 Exit<B, E> ex = f.apply(item).runExit(ctx);
                 if (ex instanceof Exit.Success<B, E> s) {
                     out.add(s.value());
@@ -249,6 +403,91 @@ public interface Effect<A, E> {
             }
             return Exit.succeed(out);
         });
+    }
+
+    /// `{concurrency, discard}` options for forEach.
+    record ForEachOptions(Integer concurrency, boolean discard) {
+        /// A positive bound, or "unbounded" via {@link #unbounded()}.
+        public static ForEachOptions concurrency(int n) {
+            return new ForEachOptions(n, false);
+        }
+
+        public static ForEachOptions unbounded() {
+            return new ForEachOptions(-1, false);
+        }
+
+        public static ForEachOptions sequential() {
+            return new ForEachOptions(null, false);
+        }
+
+        public ForEachOptions withDiscard() {
+            return new ForEachOptions(concurrency, true);
+        }
+    }
+
+    static <T, B, E> Effect<List<B>, E> forEach(Iterable<T> items, Function<T, Effect<B, E>> f, ForEachOptions opts) {
+        Effect<List<B>, E> run;
+        if (opts.concurrency() == null || opts.concurrency() == 1) {
+            run = forEach(items, f);
+        } else {
+            run = ctx -> {
+                List<T> list = new ArrayList<>();
+                items.forEach(list::add);
+                return runConcurrent(list, f, opts.concurrency(), ctx);
+            };
+        }
+        return opts.discard() ? run.map(l -> List.<B>of()) : run;
+    }
+
+    private static <T, B, E> Exit<List<B>, E> runConcurrent(List<T> items, Function<T, Effect<B, E>> f, int limit, Context ctx) {
+        int n = items.size();
+        Semaphore sem = limit > 0 ? new Semaphore(limit) : null;
+        List<Fiber<B, E>> fibers = new java.util.concurrent.CopyOnWriteArrayList<>();
+        AtomicReference<Exit<B, E>> first = new AtomicReference<>();
+        for (int i = 0; i < n; i++) {
+            T item = items.get(i);
+            Effect<B, E> task = c -> {
+                try {
+                    if (sem != null) sem.acquire();
+                } catch (InterruptedException ie) {
+                    return Exit.die(Eff.defect(ie));
+                }
+                Exit<B, E> r;
+                try {
+                    Fiber.checkpoint();
+                    r = Eff.run(f.apply(item), c);
+                } catch (Throwable t) {
+                    r = Exit.die(Eff.defect(t));
+                } finally {
+                    if (sem != null) sem.release();
+                }
+                if (!(r instanceof Exit.Success)) {
+                    first.compareAndSet(null, r);
+                    for (Fiber<B, E> o : fibers) o.requestInterrupt();
+                }
+                return r;
+            };
+            fibers.add(Fiber.start(task, ctx, true));
+            if (first.get() != null) break;
+        }
+        if (first.get() != null) for (Fiber<B, E> o : fibers) o.requestInterrupt();
+        List<B> out = new ArrayList<>(n);
+        for (Fiber<B, E> fb : fibers) {
+            Exit<Exit<B, E>, Object> r = fb.<Object>await().runExit(ctx);
+            if (!(r instanceof Exit.Success<Exit<B, E>, Object> ok)) {
+                // The waiter itself was interrupted: cancel the children.
+                for (Fiber<B, E> o : fibers) o.requestInterrupt();
+                return (Exit) r;
+            }
+            if (ok.value() instanceof Exit.Success<B, E> v) out.add(v.value());
+        }
+        Exit<B, E> failed = first.get();
+        if (failed != null) return Exit.retype(failed);
+        return Exit.succeed(out);
+    }
+
+    static <T, B, E> Effect<Void, E> forEachDiscard(Iterable<T> items, Function<T, Effect<B, E>> f, ForEachOptions opts) {
+        return forEach(items, f, opts).map(l -> (Void) null);
     }
 
     /// Unbounded concurrency: one virtual thread per item; results in input order.
@@ -307,17 +546,25 @@ public interface Effect<A, E> {
     static <E> Effect<Void, E> sleep(Duration d) {
         return ctx -> {
             try {
+                Fiber.checkpoint();
                 Thread.sleep(d);
                 return Exit.succeed(null);
             } catch (InterruptedException ie) {
-                Thread.currentThread().interrupt();
-                return Exit.die(ie);
+                Throwable t = Eff.defect(ie);
+                if (!(t instanceof Fiber.Interrupted)) Thread.currentThread().interrupt();
+                return Exit.die(t);
+            } catch (Fiber.Interrupted i) {
+                return Exit.die(i);
             }
         };
     }
 
     static boolean isEffect(Object o) {
         return o instanceof Effect;
+    }
+
+    static <E> Effect<Void, E> logInfo(String msg) {
+        return log("INFO", msg);
     }
 
     static <E> Effect<Void, E> logDebug(String msg) {
