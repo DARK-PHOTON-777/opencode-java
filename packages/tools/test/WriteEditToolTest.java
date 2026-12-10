@@ -1,4 +1,4 @@
-package opencode.core.tool;
+package opencode.tools;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -18,20 +18,20 @@ class WriteEditToolTest {
     private static final ObjectMapper JSON = new ObjectMapper();
     @TempDir Path dir;
 
-    private Exit<String, ToolFailure> run(Tool t, String json) throws Exception {
+    private Exit<Object, ToolFailure> run(Tool t, String json) throws Exception {
         return Effect.runExit(t.execute().run(JSON.readTree(json), new ToolCallContext("1", t.name())));
     }
 
     private String ok(Tool t, String json) throws Exception {
         var ex = run(t, json);
         assertThat(ex).isInstanceOf(Exit.Success.class);
-        return ((Exit.Success<String, ToolFailure>) ex).value();
+        return (String) ((Exit.Success<Object, ToolFailure>) ex).value();
     }
 
     private String err(Tool t, String json) throws Exception {
         var ex = run(t, json);
         assertThat(ex).isInstanceOf(Exit.Failure.class);
-        return ((Exit.Failure<String, ToolFailure>) ex).error().message();
+        return ((Exit.Failure<Object, ToolFailure>) ex).error().message();
     }
 
     @Test

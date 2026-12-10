@@ -21,9 +21,11 @@ class LocationWatcherPolicyTest {
     /** Builds the policy service and a scope, then runs the body with both in context. */
     private static <A> A withPolicy(Eff.Body<A> body) {
         return T.scoped(() -> {
-            Context services = T.run(Layer.build(LocationWatcherPolicy.layer()));
+            // Layer.build owns its resources in the ambient Scope, so the scope must be in context before building.
             Scope.Closeable scope = Scope.makeUnsafe();
-            Context ctx = Context.merge(services, Context.make(Scope.TAG, scope));
+            Context scoped = Context.make(Scope.TAG, scope);
+            Context services = T.run(Layer.build(LocationWatcherPolicy.layer()), scoped);
+            Context ctx = Context.merge(services, scoped);
             return T.run(Effect.<A, Object>fn(body), ctx);
         });
     }
