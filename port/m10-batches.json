@@ -1,0 +1,174 @@
+{
+ "batches": [
+  {
+   "id": "m10-ai-00",
+   "src": [
+    "schema/src/llm.ts",
+    "schema/src/config/lsp.ts",
+    "ai/src/ai-service.ts",
+    "ai/src/ai.ts",
+    "ai/src/api-internal.ts",
+    "ai/src/api.ts",
+    "ai/src/auth-source.ts",
+    "ai/src/cache-policy.ts",
+    "ai/src/cost.ts",
+    "ai/src/decision-client.ts",
+    "ai/src/decision.ts",
+    "ai/src/effort-updates.ts",
+    "ai/src/embedding-client.ts",
+    "ai/src/embedding.ts",
+    "ai/src/generation.ts",
+    "ai/src/image.ts"
+   ],
+   "lines": 2095
+  },
+  {
+   "id": "m10-ai-01",
+   "src": [
+    "ai/src/media-client.ts",
+    "ai/src/media-model.ts",
+    "ai/src/media.ts",
+    "ai/src/model.ts",
+    "ai/src/protocols/shared.ts",
+    "ai/src/protocols/utils/gemini-json-schema.ts",
+    "ai/src/protocols/utils/tool-schema.ts",
+    "ai/src/provider-error.ts",
+    "ai/src/route/auth.ts"
+   ],
+   "lines": 2045
+  },
+  {
+   "id": "m10-ai-02",
+   "src": [
+    "ai/src/route/client.ts",
+    "ai/src/route/credential.ts",
+    "ai/src/route/decision.ts",
+    "ai/src/route/embedding.ts",
+    "ai/src/route/endpoint.ts",
+    "ai/src/route/executor-service.ts",
+    "ai/src/route/executor.ts",
+    "ai/src/route/framing.ts",
+    "ai/src/route/media-protocol.ts",
+    "ai/src/route/media.ts"
+   ],
+   "lines": 2128
+  },
+  {
+   "id": "m10-ai-03",
+   "src": [
+    "ai/src/route/protocol.ts",
+    "ai/src/route/transport/http.ts",
+    "ai/src/route/transport/index.ts",
+    "ai/src/route/transport/websocket-channel.ts",
+    "ai/src/route/transport/websocket.ts",
+    "ai/src/schema/errors.ts",
+    "ai/src/schema/events.ts",
+    "ai/src/schema/index.ts"
+   ],
+   "lines": 1931
+  },
+  {
+   "id": "m10-ai-04",
+   "src": [
+    "ai/src/schema/messages.ts",
+    "ai/src/schema/options.ts",
+    "ai/src/schema/tools.ts",
+    "ai/src/speech.ts",
+    "ai/src/text.ts",
+    "ai/src/tool-history.ts"
+   ],
+   "lines": 2067
+  },
+  {
+   "id": "m10-ai-05",
+   "src": [
+    "ai/src/tool-updates.ts",
+    "ai/src/transcription.ts",
+    "ai/src/utils/sanitize.ts",
+    "ai/src/video.ts",
+    "ai/src/protocols/utils/cache.ts",
+    "ai/src/protocols/utils/lifecycle.ts",
+    "ai/src/protocols/utils/open-responses-options.ts",
+    "ai/src/protocols/utils/tool-stream.ts",
+    "ai/src/protocols/openai-freeform.ts"
+   ],
+   "lines": 1364
+  },
+  {
+   "id": "m10-ai-06",
+   "src": [
+    "ai/src/protocols/open-responses.ts"
+   ],
+   "lines": 1592
+  },
+  {
+   "id": "m10-ai-07",
+   "src": [
+    "ai/src/protocols/openai-chat.ts",
+    "ai/src/protocols/openai-compatible-chat.ts"
+   ],
+   "lines": 1373
+  },
+  {
+   "id": "m10-core-00",
+   "src": [
+    "core/src/schema.ts",
+    "core/src/skill/discovery.ts",
+    "core/src/config/variable.ts",
+    "core/src/shell/result.ts",
+    "core/src/ripgrep/binary.ts",
+    "core/src/util/git-executable.ts"
+   ],
+   "lines": 693
+  },
+  {
+   "id": "m10-core-01",
+   "src": [
+    "core/src/git.ts",
+    "core/src/file-retention.ts",
+    "core/src/permission/policy.ts",
+    "core/src/instructions/index.ts"
+   ],
+   "lines": 2154
+  },
+  {
+   "id": "m10-core-02",
+   "src": [
+    "core/src/instructions/agent.ts",
+    "core/src/models-dev/v1.ts",
+    "core/src/v1/config/provider-options.ts",
+    "core/src/v1/config/agent.ts",
+    "core/src/v1/config/mcp.ts",
+    "core/src/v1/config/provider.ts",
+    "core/src/environment/files.ts",
+    "core/src/environment/host.ts",
+    "core/src/shared-cache.ts",
+    "core/src/project/schema.ts",
+    "core/src/tool/model-policy.ts",
+    "core/src/oauth/loopback.ts",
+    "core/src/formatter/builtins.ts",
+    "core/src/filesystem/location-watcher-policy.ts",
+    "core/src/filesystem/watcher.ts",
+    "core/src/worktree/directory.ts",
+    "core/src/database/drizzle/sqlite-core/effect/raw.ts",
+    "core/src/database/drizzle/sqlite-core/effect/db.ts"
+   ],
+   "lines": 1940
+  },
+  {
+   "id": "m10-core-03",
+   "src": [
+    "core/src/database/drizzle/sqlite-core/effect/update.ts",
+    "core/src/database/drizzle/sqlite-core/effect/delete.ts",
+    "core/src/database/drizzle/sqlite-core/effect/insert.ts",
+    "core/src/database/drizzle/sqlite-core/effect/select.ts",
+    "core/src/database/drizzle/sqlite-core/effect/session.ts",
+    "core/src/database/drizzle/effect-sqlite/session.ts",
+    "core/src/database/drizzle.ts",
+    "core/src/database/drizzle/effect-sqlite/driver.ts",
+    "core/src/database/drizzle/index.ts"
+   ],
+   "lines": 1623
+  }
+ ]
+}

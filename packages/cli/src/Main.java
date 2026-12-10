@@ -2,13 +2,7 @@ package opencode.cli;
 
 import effect4j.Effect;
 import effect4j.Exit;
-import effect4j.provider.ChatTypes.Event;
-import effect4j.provider.ChatTypes.Message;
-import effect4j.provider.ChatTypes.Request;
-import effect4j.provider.ChatTypes.TextDelta;
-import effect4j.provider.ChatTypes.ToolCallComplete;
-import effect4j.provider.OpenAiChatClient;
-import effect4j.provider.ProviderError;
+import effect4j.Stream;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -16,14 +10,25 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import opencode.ai.AI;
 import opencode.ai.Loop;
+import opencode.ai.Model;
+import opencode.ai.Text;
 import opencode.ai.Tool;
-import opencode.core.Config;
-import opencode.core.Skill;
-import opencode.core.SkillScanner;
-import opencode.core.tool.Runtime;
-import opencode.core.tool.SkillTool;
+import opencode.ai.providers.OpenAICompatible;
+import opencode.ai.schema.Events.StreamEvent;
+import opencode.ai.schema.Events.TextDelta;
+import opencode.ai.schema.Events.ToolCall;
+import opencode.ai.schema.Messages.Message;
+import opencode.ai.schema.Options.GenerationOptionsFields;
+import opencode.tools.Config;
+import opencode.tools.Runtime;
+import opencode.tools.Skill;
+import opencode.tools.SkillScanner;
+import opencode.tools.SkillTool;
 
 /** CLI entry point: config -> OpenAI-compatible client -> tool loop, as a one-shot or a REPL. */
 public final class Main {
@@ -35,10 +40,10 @@ public final class Main {
             + "answers concise.";
 
     public static void main(String[] args) {
-        System.exit(run(args, System.in, System.out, System.err, null));
+        System.exit(run(args, System.in, System.out, System.err));
     }
 
-    public static int run(String[] args, InputStream in, PrintStream out, PrintStream err, Loop.ChatModel modelOverride) {
+    public static int run(String[] args, InputStream in, PrintStream out, PrintStream err) {
         Path dir = Path.of("").toAbsolutePath();
         Path configFile = null;
         String prompt = null;
@@ -67,10 +72,17 @@ public final class Main {
             err.println("Config error: " + e.getMessage());
             return 2;
         }
-        String model = modelId != null ? modelId : cfg.provider().model();
-        Loop.ChatModel chat = modelOverride != null
-                ? modelOverride
-                : Loop.ChatModel.of(new OpenAiChatClient(cfg.provider().baseUrl(), cfg.provider().apiKey()));
+        String modelName = modelId != null ? modelId : cfg.provider().model();
+        if (modelName == null) {
+            err.println("Config error: Missing provider.model: set it in opencode.json or pass --model");
+            return 2;
+        }
+        Map<String, Object> settings = new LinkedHashMap<>();
+        settings.put("baseURL", cfg.provider().baseUrl());
+        // apiKey false sends no credential (local servers such as Ollama).
+        settings.put("apiKey", cfg.provider().apiKey() == null || cfg.provider().apiKey().isEmpty()
+                ? Boolean.FALSE : cfg.provider().apiKey());
+        Model model = OpenAICompatible.model.apply(modelName, settings);
 
         List<Path> roots = new ArrayList<>(SkillScanner.defaultRoots(dir, home));
         for (String p : cfg.skillPaths()) {
@@ -82,14 +94,14 @@ public final class Main {
         Skill.Registry registry = new Skill.Registry();
         SkillScanner.registerAll(registry, scan);
 
-        List<Tool> tools = new ArrayList<>(Runtime.builtins(dir));
+        List<Object> tools = new ArrayList<>(Runtime.builtins(dir));
         tools.add(SkillTool.tool(registry));
 
-        List<Message> history = new ArrayList<>();
-        history.add(Message.system(systemPrompt(cfg, registry)));
+        List<Object> history = new ArrayList<>();
+        String system = systemPrompt(cfg, registry);
 
         if (prompt != null) {
-            return turn(chat, model, cfg, tools, history, prompt, out, err) ? 0 : 1;
+            return turn(model, system, cfg, tools, history, prompt, out, err) ? 0 : 1;
         }
 
         BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
@@ -107,7 +119,7 @@ public final class Main {
                     registry.list().forEach(s -> out.println(s.name() + " - " + s.description()));
                     continue;
                 }
-                turn(chat, model, cfg, tools, history, line, out, err);
+                turn(model, system, cfg, tools, history, line, out, err);
             }
         } catch (java.io.IOException e) {
             err.println("Input error: " + e.getMessage());
@@ -135,28 +147,26 @@ public final class Main {
     }
 
     /** Runs one user turn, appending the new messages to history. Returns false on a provider error. */
-    private static boolean turn(Loop.ChatModel chat, String model, Config cfg, List<Tool> tools, List<Message> history,
+    private static boolean turn(Model model, String system, Config cfg, List<Object> tools, List<Object> history,
             String text, PrintStream out, PrintStream err) {
-        List<Message> msgs = new ArrayList<>(history);
-        msgs.add(Message.user(text));
-        Request req = new Request(model, msgs, List.of(), cfg.provider().temperature(), cfg.provider().maxTokens());
+        List<Object> messages = new ArrayList<>(history);
+        messages.add(Message.user(text));
+        Double temperature = cfg.provider().temperature();
+        Double maxTokens = cfg.provider().maxTokens() == null ? null : cfg.provider().maxTokens().doubleValue();
+        GenerationOptionsFields generation = temperature == null && maxTokens == null
+                ? null : new GenerationOptionsFields(maxTokens, temperature, null, null, null, null, null, null);
+        Text.LLMRequestInput request = new Text.LLMRequestInput(model, system, tools, null, null, null, null, null,
+                messages, generation, null, null, null, null);
+        Text.LLMLoopInput loop = new Text.LLMLoopInput(request, tools, steps -> steps.size() >= cfg.maxSteps());
+
         boolean[] midLine = {false};
-        java.util.function.Consumer<Event> onEvent = e -> {
-            if (e instanceof TextDelta d) {
-                out.print(d.text());
-                out.flush();
-                midLine[0] = !d.text().endsWith("\n");
-            } else if (e instanceof ToolCallComplete c) {
-                if (midLine[0]) out.println();
-                midLine[0] = false;
-                String a = c.call().argumentsJson() == null ? "" : c.call().argumentsJson().replaceAll("\\s+", " ");
-                if (a.length() > 120) a = a.substring(0, 120) + "...";
-                out.println("[tool] " + c.call().name() + "(" + a + ")");
-            }
-        };
-        Exit<Loop.Result, ProviderError> exit;
+        Stream<StreamEvent, ?> events = Stream.tap(Text.loop(loop, null), event -> Effect.sync(() -> {
+            print(event, midLine, out);
+            return null;
+        }));
+        Exit<Loop.Collected, Object> exit;
         try {
-            exit = Effect.runExit(Loop.run(chat, req, tools, cfg.maxSteps(), onEvent));
+            exit = Effect.runExit(Effect.provide(Loop.collect(events), AI.fetchLayer()));
         } catch (RuntimeException ex) {
             if (midLine[0]) out.println();
             err.println("Error: " + ex);
@@ -164,23 +174,39 @@ public final class Main {
         }
         if (midLine[0]) out.println();
         switch (exit) {
-            case Exit.Success<Loop.Result, ProviderError> s -> {
-                Loop.Result r = s.value();
+            case Exit.Success<Loop.Collected, Object> s -> {
+                Loop.Collected r = s.value();
                 history.add(Message.user(text));
                 history.addAll(r.messages());
                 var u = r.usage();
-                err.println("[usage] steps=" + r.steps().size() + " prompt=" + (u == null ? 0 : u.promptTokens())
-                        + " completion=" + (u == null ? 0 : u.completionTokens()));
+                err.println("[usage] steps=" + r.steps().size()
+                        + " input=" + (u == null || u.inputTokens() == null ? 0 : u.inputTokens().longValue())
+                        + " output=" + (u == null || u.outputTokens() == null ? 0 : u.outputTokens().longValue()));
                 return true;
             }
-            case Exit.Failure<Loop.Result, ProviderError> f -> {
-                err.println("Error: [" + f.error().tag() + "] " + f.error().message());
+            case Exit.Failure<Loop.Collected, Object> f -> {
+                Object e = f.error();
+                err.println("Error: " + (e instanceof Throwable t ? t.getMessage() : String.valueOf(e)));
                 return false;
             }
-            case Exit.Die<Loop.Result, ProviderError> d -> {
+            case Exit.Die<Loop.Collected, Object> d -> {
                 err.println("Error: " + d.defect());
                 return false;
             }
+        }
+    }
+
+    private static void print(StreamEvent event, boolean[] midLine, PrintStream out) {
+        if (event instanceof TextDelta d) {
+            out.print(d.text());
+            out.flush();
+            midLine[0] = !d.text().endsWith("\n");
+        } else if (event instanceof ToolCall c) {
+            if (midLine[0]) out.println();
+            midLine[0] = false;
+            String a = String.valueOf(c.input()).replaceAll("\\s+", " ");
+            if (a.length() > 120) a = a.substring(0, 120) + "...";
+            out.println("[tool] " + c.name() + "(" + a + ")");
         }
     }
 }
