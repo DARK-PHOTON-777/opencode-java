@@ -13,6 +13,7 @@ It runs a local coding agent from a terminal against any OpenAI-compatible endpo
 | `effect4j/` | Effect-TS-for-Java shim on virtual threads + OpenAI-compatible SSE client |
 | `packages/{schema,util,ai,core}` | Port mirroring `opencode/packages/*` path-for-path |
 | `packages/cli` | The CLI (`opencode.cli.Main`) |
+| `packages/tools` | Java-native tools (read/write/edit/grep/glob/shell/skill), config and skill scanning; no upstream counterpart |
 | `examples/` | Sample `opencode.json` and a sample skill |
 | `scripts/` | `fetch-deps.sh`, `ci.sh`, `run.sh`, `package.sh` |
 | `port/`, `PORT_STATUS.md` | Port manifests and per-file status |
@@ -87,21 +88,24 @@ cd examples && ../scripts/run.sh --dir . -p "Greet me using the greet skill"
 ## Tests
 
 `bash scripts/ci.sh` compiles everything and runs JUnit via the console launcher.
-CLI + skills smoke tests: `opencode.cli.MainTest`, `opencode.core.SkillTest`,
-`opencode.core.tool.SkillToolTest` (mock model, no network).
+CLI + skills smoke tests: `opencode.cli.MainTest`, `opencode.tools.SkillTest`,
+`opencode.tools.SkillToolTest` (local fake server, no external network).
 
 ## Port coverage
 
-See **PORT_STATUS.md** for per-file status. Summary (Java src files vs upstream src files):
+Ported = an upstream source file has a same-path Java file (some are stubs for runtime-specific or
+third-party code). Details: `port/COVERAGE.md`; plan: `port/TODO.md`.
 
-| package | upstream src | Java src | upstream tests | Java tests |
+| package | upstream src | ported | tests run and passing | tests disabled |
 |---|---|---|---|---|
-| schema | 114 | 84 (73%) | 21 | 2 |
-| util | 48 | 33 (68%) | 23 | 19 |
-| ai | 292 | 14 (4%) | 176 | 2 |
-| core | 594 | 93 (15%) | 417 | 39 |
+| schema | 114 | 84 (73%) | 8 | 0 |
+| util | 65 | 34 (52%) | 194 | 5 |
+| ai | 292 | 94 (32%) | 182 | 700 |
+| core | 594 | 92 (15%) | 1330 | 67 |
 
-The CLI path (config -> OpenAI-compatible client -> tool loop -> skills) uses the earlier
-reduced ports (`Loop`, `Tool`, `Config`, `Skill*`, `core/tool/*`). The remaining faithful
-ports are not on that path and are deliberately skipped for the Java-only CLI goal: TUI/UI,
-server/HTTP API, sqlite session persistence, MCP, LSP, plugins, native bindings (bun/workerd).
+Also: effect4j 273, tools 42, cli 4 passing.
+
+The CLI runs on the faithful `ai` port (loop, tool runtime, OpenAI-compatible provider). Most `ai` protocol
+tests are disabled because their HTTP-recording harness is not ported, so that code is only exercised where
+the CLI uses it. The CLI has been tested against a fake server, not a live model. Not ported: TUI/UI, server,
+sqlite sessions, MCP, LSP, plugins, native bindings.

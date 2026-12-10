@@ -1,5 +1,11 @@
 # TODO: functional local agent CLI (Java-only PC)
 
+## Status
+- Done: phase 1 (faithful `ai` loop + OpenAI-compatible provider, CLI wired to it); reduced Loop/Tool/ToolRuntime
+  replaced; reduced config/skill/tool files moved to `packages/tools`; core leaf modules (part of phase 2).
+- Next: try a live model; port the `ai` HTTP test harness (test/lib/http, recorded-test) to enable the disabled
+  protocol tests; drop or finish the drizzle stubs; then phase 3 (db, excel, finddocs, ocr, plc).
+
 Target use: a CLI chatbot automating plant/office tasks with a minimal tool set, configured only via `opencode.json`.
 Regenerate numbers: `python3 scripts/port-coverage.py` (-> port/COVERAGE.md) and
 `python3 scripts/port-coverage.py --needed <upstream roots>` (missing files in a dependency closure).

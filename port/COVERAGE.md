@@ -2,33 +2,33 @@
 
 | folder | upstream | ported | missing | missing lines |
 |---|---|---|---|---|
-| ai/(root) | 44 | 4 | 40 | 6260 |
+| ai/(root) | 44 | 33 | 11 | 990 |
 | ai/experimental | 3 | 0 | 3 | 551 |
-| ai/protocols | 79 | 3 | 76 | 19644 |
-| ai/providers | 137 | 0 | 137 | 3167 |
-| ai/route | 16 | 0 | 16 | 3062 |
-| ai/schema | 7 | 1 | 6 | 2413 |
-| ai/utils | 6 | 5 | 1 | 36 |
-| core/(root) | 72 | 5 | 67 | 25536 |
+| ai/protocols | 79 | 29 | 50 | 12142 |
+| ai/providers | 137 | 4 | 133 | 3034 |
+| ai/route | 16 | 15 | 1 | 98 |
+| ai/schema | 7 | 7 | 0 | 0 |
+| ai/utils | 6 | 6 | 0 | 0 |
+| core/(root) | 72 | 7 | 65 | 24781 |
 | core/account | 1 | 0 | 1 | 36 |
 | core/artifact | 1 | 0 | 1 | 36 |
 | core/automation | 5 | 0 | 5 | 454 |
 | core/blob-store | 1 | 0 | 1 | 33 |
 | core/codemode | 19 | 4 | 15 | 5599 |
-| core/config | 23 | 2 | 21 | 3567 |
+| core/config | 23 | 3 | 20 | 3471 |
 | core/credential | 1 | 0 | 1 | 14 |
-| core/database | 101 | 9 | 92 | 6117 |
+| core/database | 101 | 11 | 90 | 6112 |
 | core/effect | 12 | 1 | 11 | 241 |
-| core/environment | 9 | 0 | 9 | 1418 |
+| core/environment | 9 | 2 | 7 | 1214 |
 | core/event | 1 | 0 | 1 | 26 |
 | core/experimental | 1 | 0 | 1 | 162 |
-| core/filesystem | 12 | 4 | 8 | 916 |
+| core/filesystem | 12 | 6 | 6 | 565 |
 | core/flag | 1 | 0 | 1 | 66 |
-| core/formatter | 1 | 0 | 1 | 270 |
+| core/formatter | 1 | 1 | 0 | 0 |
 | core/github-copilot | 1 | 0 | 1 | 329 |
 | core/image | 6 | 3 | 3 | 333 |
 | core/instance | 1 | 0 | 1 | 21 |
-| core/instructions | 3 | 0 | 3 | 440 |
+| core/instructions | 3 | 2 | 1 | 103 |
 | core/integration | 1 | 0 | 1 | 26 |
 | core/job | 3 | 0 | 3 | 255 |
 | core/kv | 2 | 0 | 2 | 60 |
@@ -36,30 +36,30 @@
 | core/mcp | 13 | 3 | 10 | 5384 |
 | core/modal | 1 | 0 | 1 | 150 |
 | core/models-dev | 2 | 0 | 2 | 210 |
-| core/oauth | 4 | 3 | 1 | 206 |
-| core/permission | 3 | 0 | 3 | 399 |
+| core/oauth | 4 | 4 | 0 | 0 |
+| core/permission | 3 | 1 | 2 | 149 |
 | core/persistent-pty | 6 | 0 | 6 | 1408 |
 | core/plugin | 110 | 6 | 104 | 16560 |
-| core/project | 3 | 0 | 3 | 255 |
+| core/project | 3 | 1 | 2 | 230 |
 | core/pty | 6 | 2 | 4 | 161 |
 | core/push | 4 | 1 | 3 | 959 |
 | core/reference | 1 | 0 | 1 | 82 |
-| core/ripgrep | 3 | 2 | 1 | 176 |
+| core/ripgrep | 3 | 3 | 0 | 0 |
 | core/session | 73 | 3 | 70 | 18955 |
-| core/shell | 6 | 1 | 5 | 1343 |
-| core/skill | 2 | 0 | 2 | 289 |
+| core/shell | 6 | 2 | 4 | 1225 |
+| core/skill | 2 | 1 | 1 | 84 |
 | core/space | 1 | 0 | 1 | 29 |
-| core/tool | 36 | 4 | 32 | 7395 |
-| core/util | 9 | 8 | 1 | 59 |
-| core/v1 | 8 | 3 | 5 | 579 |
+| core/tool | 36 | 3 | 33 | 8118 |
+| core/util | 9 | 9 | 0 | 0 |
+| core/v1 | 8 | 7 | 1 | 269 |
 | core/vcs | 1 | 1 | 0 | 0 |
 | core/wellknown | 1 | 0 | 1 | 36 |
 | core/workspace | 3 | 0 | 3 | 202 |
-| core/worktree | 4 | 0 | 4 | 150 |
-| schema/(root) | 90 | 63 | 27 | 1323 |
-| schema/config | 20 | 19 | 1 | 19 |
+| core/worktree | 4 | 1 | 3 | 134 |
+| schema/(root) | 90 | 64 | 26 | 1317 |
+| schema/config | 20 | 20 | 0 | 0 |
 | schema/v1 | 4 | 0 | 4 | 762 |
-| util/(root) | 55 | 28 | 27 | 3988 |
+| util/(root) | 55 | 29 | 26 | 3717 |
 | util/effect | 3 | 0 | 3 | 610 |
 | util/observability | 4 | 2 | 2 | 270 |
 | util/runtime | 3 | 3 | 0 | 0 |
@@ -67,46 +67,17 @@
 ## Missing files by folder
 
 ### ai/(root)
-- ai-service.ts (21)
-- ai.ts (108)
-- api-internal.ts (58)
-- api.ts (531)
 - apis.ts (43)
-- auth-source.ts (34)
-- cache-policy.ts (225)
-- cost.ts (176)
-- decision-client.ts (94)
-- decision.ts (269)
 - effect-api.ts (6)
 - effect.ts (39)
-- effort-updates.ts (26)
-- embedding-client.ts (71)
-- embedding.ts (103)
 - experimental.ts (23)
 - fetch-middleware.ts (61)
-- generation.ts (151)
-- image.ts (203)
 - index.ts (446)
 - internal.ts (18)
-- media-client.ts (111)
-- media-model.ts (114)
-- media.ts (414)
-- model.ts (72)
 - promise-api.ts (71)
 - promise-media.ts (58)
-- provider-error.ts (334)
-- provider-package.ts (34)
-- provider.ts (434)
 - providers.ts (1)
 - public.ts (224)
-- speech.ts (170)
-- test-ai.ts (70)
-- testing.ts (207)
-- text.ts (576)
-- tool-history.ts (91)
-- tool-updates.ts (161)
-- transcription.ts (234)
-- video.ts (178)
 
 ### ai/experimental
 - experimental/cloudflare-run-extraction.ts (138)
@@ -146,43 +117,17 @@
 - protocols/minimax-images.ts (220)
 - protocols/minimax-video.ts (272)
 - protocols/mistral-chat.ts (747)
-- protocols/open-responses-channel.ts (198)
-- protocols/open-responses-continuation.ts (226)
-- protocols/open-responses.ts (1592)
-- protocols/openai-chat.ts (1360)
-- protocols/openai-compatible-chat.ts (13)
 - protocols/openai-decisions.ts (166)
-- protocols/openai-embeddings.ts (108)
-- protocols/openai-freeform.ts (287)
-- protocols/openai-images.ts (452)
-- protocols/openai-responses.ts (407)
-- protocols/openai-speech.ts (168)
-- protocols/openai-transcription.ts (299)
 - protocols/openrouter-video.ts (226)
 - protocols/seedance-video.ts (290)
-- protocols/shared.ts (621)
-- protocols/system-one.ts (330)
 - protocols/utils/bedrock-auth.ts (180)
 - protocols/utils/bedrock-cache.ts (49)
 - protocols/utils/bedrock-media.ts (114)
-- protocols/utils/cache.ts (44)
 - protocols/utils/claude-model.ts (19)
 - protocols/utils/gateway-protocol.ts (89)
 - protocols/utils/gemini-embed-content.ts (43)
 - protocols/utils/gemini-generate-content.ts (211)
-- protocols/utils/gemini-json-schema.ts (77)
-- protocols/utils/google-adc.ts (31)
-- protocols/utils/image-sizing.ts (117)
-- protocols/utils/lifecycle.ts (103)
-- protocols/utils/media-input.ts (98)
 - protocols/utils/mistral-tool-id.ts (34)
-- protocols/utils/open-responses-options.ts (81)
-- protocols/utils/responses-checkpoint.ts (108)
-- protocols/utils/responses-compaction.ts (211)
-- protocols/utils/responses-hosted-tools.ts (104)
-- protocols/utils/speech-stream.ts (111)
-- protocols/utils/tool-schema.ts (116)
-- protocols/utils/tool-stream.ts (240)
 - protocols/venice-chat.ts (328)
 - protocols/xai-images.ts (140)
 - protocols/xai-responses.ts (125)
@@ -278,16 +223,12 @@
 - providers/moonshot/chat.ts (1)
 - providers/moonshot/messages.ts (6)
 - providers/moonshot/responses.ts (6)
-- providers/open-responses-options.ts (10)
-- providers/openai-compatible-responses.ts (28)
-- providers/openai-compatible.ts (39)
 - providers/openai-compatible/decisions.ts (6)
 - providers/openai-compatible/embeddings.ts (6)
 - providers/openai-compatible/images.ts (13)
 - providers/openai-compatible/responses.ts (1)
 - providers/openai-compatible/speech.ts (6)
 - providers/openai-compatible/transcriptions.ts (6)
-- providers/openai-options.ts (56)
 - providers/openai.ts (107)
 - providers/openai/chat.ts (6)
 - providers/openai/decisions.ts (6)
@@ -331,33 +272,7 @@
 - providers/zai/images.ts (6)
 
 ### ai/route
-- route/auth.ts (186)
-- route/client.ts (478)
-- route/credential.ts (28)
-- route/decision.ts (23)
-- route/embedding.ts (21)
-- route/endpoint.ts (80)
-- route/executor-service.ts (216)
-- route/executor.ts (360)
-- route/framing.ts (112)
-- route/media-protocol.ts (319)
-- route/media.ts (491)
-- route/protocol.ts (98)
 - route/transport/http.ts (98)
-- route/transport/index.ts (59)
-- route/transport/websocket-channel.ts (50)
-- route/transport/websocket.ts (443)
-
-### ai/schema
-- schema/errors.ts (431)
-- schema/events.ts (747)
-- schema/index.ts (5)
-- schema/messages.ts (471)
-- schema/options.ts (590)
-- schema/tools.ts (169)
-
-### ai/utils
-- utils/sanitize.ts (36)
 
 ### core/(root)
 - agent.ts (115)
@@ -369,20 +284,19 @@
 - blob-store.ts (326)
 - bus.ts (934)
 - command.ts (117)
+- config.ts (657)
 - console-access.ts (57)
 - credential.ts (350)
 - environments.ts (95)
 - event-logger.ts (19)
 - file-access.ts (458)
 - file-mutation.ts (194)
-- file-retention.ts (23)
 - file-write.ts (112)
 - filesystem.ts (230)
 - flag.ts (87)
 - form.ts (379)
 - formatter.ts (108)
 - generate.ts (395)
-- git.ts (1594)
 - image.ts (190)
 - instance.ts (219)
 - instruction-discovery.ts (159)
@@ -410,10 +324,9 @@
 - repository-cache.ts (251)
 - ripgrep.ts (328)
 - rpc.ts (288)
-- schema.ts (39)
 - session.ts (631)
-- shared-cache.ts (106)
 - shell.ts (1308)
+- skill.ts (350)
 - snapshot.ts (250)
 - space.ts (240)
 - tool-output.ts (241)
@@ -481,7 +394,6 @@
 - config/plugin/skill-scan.ts (46)
 - config/plugin/skill.ts (290)
 - config/plugin/source.ts (195)
-- config/variable.ts (96)
 - config/watch.ts (73)
 
 ### core/credential
@@ -489,10 +401,8 @@
 
 ### core/database
 - database/database.ts (123)
-- database/drizzle.ts (1)
 - database/drizzle/effect-sqlite/driver.ts (52)
 - database/drizzle/effect-sqlite/session.ts (102)
-- database/drizzle/index.ts (4)
 - database/drizzle/sqlite-core/effect/db.ts (112)
 - database/drizzle/sqlite-core/effect/delete.ts (253)
 - database/drizzle/sqlite-core/effect/insert.ts (331)
@@ -597,8 +507,6 @@
 ### core/environment
 - environment/driver.ts (119)
 - environment/exec-defaults.ts (275)
-- environment/files.ts (170)
-- environment/host.ts (34)
 - environment/index.ts (188)
 - environment/local.ts (225)
 - environment/memory.ts (194)
@@ -616,16 +524,11 @@
 - filesystem/fff.node.ts (12)
 - filesystem/fff.workerd.ts (12)
 - filesystem/file-watch.ts (164)
-- filesystem/location-watcher-policy.ts (64)
 - filesystem/location-watcher.ts (108)
 - filesystem/search.ts (254)
-- filesystem/watcher.ts (287)
 
 ### core/flag
 - flag/resolve.ts (66)
-
-### core/formatter
-- formatter/builtins.ts (270)
 
 ### core/github-copilot
 - github-copilot/models.ts (329)
@@ -639,9 +542,7 @@
 - instance/service.ts (21)
 
 ### core/instructions
-- instructions/agent.ts (50)
 - instructions/builtins.ts (103)
-- instructions/index.ts (287)
 
 ### core/integration
 - integration/connection.ts (26)
@@ -688,11 +589,7 @@
 - models-dev/bundled.ts (7)
 - models-dev/v1.ts (203)
 
-### core/oauth
-- oauth/loopback.ts (206)
-
 ### core/permission
-- permission/policy.ts (250)
 - permission/saved.ts (129)
 - permission/sql.ts (20)
 
@@ -812,7 +709,6 @@
 
 ### core/project
 - project/icon.ts (167)
-- project/schema.ts (25)
 - project/sql.ts (63)
 
 ### core/pty
@@ -828,9 +724,6 @@
 
 ### core/reference
 - reference/instructions.ts (82)
-
-### core/ripgrep
-- ripgrep/binary.ts (176)
 
 ### core/session
 - session/affinity.ts (8)
@@ -908,11 +801,9 @@
 - shell/capture.ts (276)
 - shell/parse.ts (643)
 - shell/permissions.ts (63)
-- shell/result.ts (118)
 - shell/select.ts (243)
 
 ### core/skill
-- skill/discovery.ts (205)
 - skill/instructions.ts (84)
 
 ### core/space
@@ -920,7 +811,6 @@
 
 ### core/tool
 - tool/mcp.ts (314)
-- tool/model-policy.ts (38)
 - tool/plugin/artifact.ts (326)
 - tool/plugin/automation.ts (273)
 - tool/plugin/cancel.ts (108)
@@ -950,17 +840,12 @@
 - tool/plugin/webfetch.ts (213)
 - tool/plugin/websearch.ts (194)
 - tool/plugin/write.ts (68)
+- tool/read-filesystem.ts (373)
+- tool/runtime.ts (388)
 - tool/search.ts (34)
 
-### core/util
-- util/git-executable.ts (59)
-
 ### core/v1
-- v1/config/agent.ts (69)
-- v1/config/mcp.ts (69)
 - v1/config/migrate.ts (269)
-- v1/config/provider-options.ts (59)
-- v1/config/provider.ts (113)
 
 ### core/wellknown
 - wellknown/plugin.ts (36)
@@ -971,7 +856,6 @@
 - workspace/sql.ts (10)
 
 ### core/worktree
-- worktree/directory.ts (16)
 - worktree/git.ts (39)
 - worktree/sql.ts (21)
 - worktree/strategies.ts (74)
@@ -988,7 +872,6 @@
 - installation-event.ts (20)
 - job.ts (79)
 - legacy-event.ts (1)
-- llm.ts (6)
 - location-event.ts (8)
 - lsp-event.ts (7)
 - mcp-event.ts (63)
@@ -1004,9 +887,6 @@
 - usage-limits.ts (76)
 - vcs-event.ts (14)
 - worktree-event.ts (22)
-
-### schema/config
-- config/lsp.ts (19)
 
 ### schema/v1
 - v1/filesystem.ts (11)
@@ -1027,7 +907,6 @@
 - encode.test.ts (32)
 - execute-output.test.ts (36)
 - flock.ts (363)
-- fs-util.ts (271)
 - global.ts (86)
 - no-timeout-fetch.test.ts (33)
 - npm.ts (598)
