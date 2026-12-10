@@ -75,7 +75,7 @@ public final class ToolUpdates {
 
     /** The model's language capabilities, or null when it has none. */
     static Options.Capabilities capabilitiesOf(Model model) {
-        Object language = model.fields() == null ? null : model.fields().get("language");
+        Object language = model.language();
         return language instanceof Model.LanguageFields fields && fields.capabilities() instanceof Options.Capabilities caps
                 ? caps : null;
     }
@@ -85,7 +85,7 @@ public final class ToolUpdates {
      * send no tool changes in place.
      */
     static ToolUpdateEncoding encodingOf(Model model) {
-        Object language = model.fields() == null ? null : model.fields().get("language");
+        Object language = model.language();
         if (!(language instanceof Model.LanguageFields fields)) return null;
         return ApiInternal.internal(fields.api()) instanceof Api.Http http && http.protocol() != null
                 ? http.protocol().toolUpdates() : null;

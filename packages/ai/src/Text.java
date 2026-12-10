@@ -181,7 +181,11 @@ public final class Text {
      */
     public static Stream<StreamEvent, AIError> loop(LLMLoopInput input, StreamOptions options) {
         LLMRequestInput rest = input.request();
-        return Stream.unwrap(prepare(rest).map(prepared -> driveLoop(
+        // Upstream prepare({ ...rest, tools }): the loop's tools join the request, so duplicate names are checked here.
+        LLMRequestInput withTools = new LLMRequestInput(rest.model(), rest.system(), input.tools(), rest.toolChoice(),
+                rest.cache(), rest.affinity(), rest.includeRaw(), rest.prompt(), rest.messages(), rest.generation(),
+                rest.native_(), rest.http(), rest.apiKey(), rest.schema());
+        return Stream.unwrap(prepare(withTools).map(prepared -> driveLoop(
                 new LoopContext(runnableTools(input.tools() == null ? List.of() : input.tools(), rest.messages()),
                         input.until(), prepared.output(), options),
                 prepared.request(), List.of(), null)));

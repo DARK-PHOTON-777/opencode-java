@@ -897,14 +897,14 @@ class ProviderErrorTest {
         @Test
         @DisplayName("status")
         void status() {
-            assertThat(List.of(rateLimit.status(), invalidRequest.status(), transport.status()))
+            assertThat(java.util.Arrays.asList(rateLimit.status(), invalidRequest.status(), transport.status()))
                     .containsExactly(429L, 404L, null);
         }
 
         @Test
         @DisplayName("code")
         void code() {
-            assertThat(List.of(rateLimit.code(), invalidRequest.code(), transport.code()))
+            assertThat(java.util.Arrays.asList(rateLimit.code(), invalidRequest.code(), transport.code()))
                     .containsExactly(null, "model_not_found", null);
             assertThat(new AIError(new Errors.TransportError("reset", null, null, null, "http", "read", "ECONNRESET", null, null, null, null, null))
                     .code()).isEqualTo("ECONNRESET");
@@ -932,7 +932,7 @@ class ProviderErrorTest {
             };
             assertThat(List.of(failures.apply(500, "false").retryHint(), failures.apply(500, "true").retryHint()))
                     .containsExactly(false, true);
-            assertThat(List.of(failures.apply(200, "false").retryHint(), failures.apply(200, "true").retryHint()))
+            assertThat(java.util.Arrays.asList(failures.apply(200, "false").retryHint(), failures.apply(200, "true").retryHint()))
                     .containsExactly(null, null);
             assertThat(failures.apply(500, "false").isRetryable()).isFalse();
             assertThat(failures.apply(200, "false").isRetryable()).isTrue();

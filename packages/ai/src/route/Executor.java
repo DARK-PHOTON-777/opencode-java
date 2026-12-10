@@ -334,9 +334,9 @@ public final class Executor {
         return Context.make(HttpClientService, http);
     }
 
-    /** The default fetch-backed HttpClient layer: runtime-specific, JVM build supplies its own client. */
+    /** The default HttpClient layer: upstream's fetch-backed client, here {@link effect4j.JdkHttpClient}. */
     public static Layer<Http.Client> fetchHttp() {
-        throw new UnsupportedOperationException("runtime: fetch");
+        return Layer.succeed(HttpClientService, new effect4j.JdkHttpClient());
     }
 
     /** {@code fetchHttp} sending through a caller-supplied fetch: runtime-specific. */

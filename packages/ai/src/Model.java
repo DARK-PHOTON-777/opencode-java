@@ -27,6 +27,18 @@ public record Model(String kind, String id, String provider, Object auth, Map<St
             Object cost,
             Object modalities) {}
 
+    /**
+     * The language settings, or null for a model without them. {@code Provider.make} stores them as flat fields, like the
+     * upstream object; a nested {@link LanguageFields} under {@code "language"} is read too.
+     */
+    public LanguageFields language() {
+        if (fields == null) return null;
+        if (fields.get("language") instanceof LanguageFields nested) return nested;
+        if (!"language".equals(kind) || !fields.containsKey("api")) return null;
+        return new LanguageFields(fields.get("api"), fields.get("options"), fields.get("capabilities"),
+                fields.get("compatibility"), fields.get("limits"), fields.get("cost"), fields.get("modalities"));
+    }
+
     /** Whether {@code value} is a model of {@code kind}. */
     public static boolean isModel(Object value, String kind) {
         if (value instanceof Model m) return kind.equals(m.kind());

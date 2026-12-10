@@ -83,11 +83,11 @@ public final class OpenAIChat {
 
     // ---- typed accessors: the schema is typed (Model.fields, LLMRequest.generation); Shared's helpers take maps ----
     static Model modelOf(LLMRequest request) {
-        return (Model) modelOf(request);
+        return (Model) request.model();
     }
 
     static Model.LanguageFields languageOf(Model model) {
-        return model.fields() != null && model.fields().get("language") instanceof Model.LanguageFields l ? l : null;
+        return model.language();
     }
 
     static Options.LanguageModelCompatibility compatibilityOf(Model model) {

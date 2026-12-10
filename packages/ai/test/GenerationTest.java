@@ -18,9 +18,9 @@ import opencode.ai.Generation.Route;
 import opencode.ai.Generation.Running;
 import opencode.ai.Generation.Started;
 import opencode.ai.Generation.Status;
+import opencode.ai.schema.Errors.AIError;
+import opencode.ai.schema.Errors.InvalidProviderOutputError;
 import opencode.ai.schema.Errors.TimeoutError;
-import opencode.ai.schema.Index.AIError;
-import opencode.ai.schema.Index.InvalidProviderOutputError;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -29,8 +29,8 @@ import org.junit.jupiter.api.Test;
 class GenerationTest {
 
     /** The failure a failed job reports, the same error {@code result} fails with. */
-    private static final AIError JOB_FAILED = new AIError(new InvalidProviderOutputError(null,
-            "Generation ended failed", null, null));
+    private static final AIError JOB_FAILED = new AIError(new InvalidProviderOutputError(
+            "Generation ended failed", null, null, null, null, null));
 
     /** A scripted route: its status advances through {@code statuses} on every poll; {@code polls} counts them. */
     record Scripted(Route<String> route, AtomicInteger polls) {}
@@ -59,8 +59,8 @@ class GenerationTest {
                     Status current = status.apply(polls.get());
                     if (current instanceof Completed) return Effect.succeed(result);
                     if (current instanceof Failed failed) return Effect.fail(failed.error());
-                    return Effect.fail(new AIError(new InvalidProviderOutputError(null,
-                            "Generation ended " + current.status(), null, null)));
+                    return Effect.fail(new AIError(new InvalidProviderOutputError(
+                            "Generation ended " + current.status(), null, null, null, null, null)));
                 });
             }
 

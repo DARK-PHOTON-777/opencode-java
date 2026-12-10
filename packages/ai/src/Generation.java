@@ -169,7 +169,7 @@ public final class Generation {
                 Status status = Eff.await(within(started.route().status(), started.id(), timeout, deadline));
                 if (status instanceof Running running) {
                     return new Stream.Page<Object, Boolean>(
-                            List.of(new Observation(started.id(), running.progress())), Option.some(true));
+                            List.of(new Observation(started.id(), running.progress())), Option.some(false));
                 }
                 return new Stream.Page<Object, Boolean>(List.of(), Option.none());
             }));

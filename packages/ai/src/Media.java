@@ -63,6 +63,24 @@ public final class Media {
         public String type() {
             return "bytes";
         }
+
+        // Value semantics like a TS Uint8Array compared by content: the generated equals would compare array identity.
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof BytesSource that
+                    && java.util.Arrays.equals(data, that.data)
+                    && java.util.Objects.equals(mediaType, that.mediaType);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * java.util.Arrays.hashCode(data) + java.util.Objects.hashCode(mediaType);
+        }
+
+        @Override
+        public String toString() {
+            return "BytesSource[data=" + java.util.Arrays.toString(data) + ", mediaType=" + mediaType + "]";
+        }
     }
 
     public record Base64Source(String data, String mediaType) implements Source {

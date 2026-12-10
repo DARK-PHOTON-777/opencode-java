@@ -59,7 +59,7 @@ public final class MediaModel {
 
     /** The API's auth resolved against the model's auth and the caller's key, as a definition. */
     static Auth.Definition authOf(Auth.Authentication api, Model model, Object apiKey) {
-        return Auth.fromAuthentication(Credential.resolve(api, (AuthSource) model.auth(), apiKey), null);
+        return Auth.fromAuthentication(Credential.resolve(api, model.auth(), apiKey), null);
     }
 
     /**

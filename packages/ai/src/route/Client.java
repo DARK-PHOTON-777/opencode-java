@@ -162,7 +162,7 @@ public final class Client {
 
     /** A model's language fields (its API, options, capabilities, compatibility and cost). */
     static Model.LanguageFields languageFields(Model model) {
-        Object language = model.fields() == null ? null : model.fields().get("language");
+        Object language = model.language();
         if (language instanceof Model.LanguageFields fields) return fields;
         throw new IllegalStateException(model.provider() + "/" + model.id() + " has no language fields");
     }
@@ -350,8 +350,8 @@ public final class Client {
     }
 
     /** The model's auth source, as {@link Credential#resolve} takes it (null when the model has none). */
-    private static AuthSource authSourceOf(Model model) {
-        return model.auth() instanceof AuthSource source ? source : null;
+    private static AuthSource.Source authSourceOf(Model model) {
+        return model.auth() instanceof AuthSource.Source source ? source : null;
     }
 
     @SuppressWarnings("unchecked")

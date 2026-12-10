@@ -1076,7 +1076,7 @@ public final class OpenResponses {
 
     /** The language-kind fields of a model (api, capabilities), or null when the model carries none. */
     static Model.LanguageFields languageFields(Model model) {
-        return model.fields() != null && model.fields().get("language") instanceof Model.LanguageFields lf ? lf : null;
+        return model.language();
     }
 
     /** The model as the {capabilities: {cache: {affinity}}} shape Shared.promptCacheKey reads. */

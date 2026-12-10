@@ -134,7 +134,8 @@ class OpenAIFreeformTest {
                 var tools = ToolStream.start(ToolStream.<String>empty(), "ctc_1", started);
                 var closed = OpenAIFreeform.close(tools, List.of("ctc_1"), CUSTOMS, "openai", raw);
                 expect(closed.events()).toHaveLength(1);
-                expect(closed.events().get(0)).toMatchObject(Map.of("type", "tool-input-delta", "text", "\"}"));
+                expect(closed.events().get(0)).toBeInstanceOf(Events.ToolInputDelta.class);
+                expect(((Events.ToolInputDelta) closed.events().get(0)).text()).toBe("\"}");
                 expect(obj(closed.tools().get("ctc_1").input())).toEqual(Map.of("code", raw));
             }
         }
@@ -154,8 +155,8 @@ class OpenAIFreeformTest {
         @Test
         @DisplayName("keeps an item id only while the call type is unchanged")
         void keepsAnItemIdOnlyWhileTheCallTypeIsUnchanged() {
-            Map<String, Object> customCall = Map.of("openai", OpenAIFreeform.metadata("ctc_1", true));
-            Map<String, Object> functionCall = Map.of("openai", OpenAIFreeform.metadata("fc_1", false));
+            Map<String, Map<String, Object>> customCall = Map.of("openai", OpenAIFreeform.metadata("ctc_1", true));
+            Map<String, Map<String, Object>> functionCall = Map.of("openai", OpenAIFreeform.metadata("fc_1", false));
             expect(OpenAIFreeform.keepsItemID(customCall, "openai", true)).toBe(true);
             expect(OpenAIFreeform.keepsItemID(customCall, "openai", false)).toBe(false);
             expect(OpenAIFreeform.keepsItemID(functionCall, "openai", false)).toBe(true);
@@ -318,7 +319,8 @@ class OpenAIFreeformTest {
                     Map.of("openai", Map.of("itemId", "ctc_1", "custom", true))));
             var closed = OpenAIFreeform.close(started, List.of(0), Map.of("run", options), "openai", null);
             expect(closed.events()).toHaveLength(1);
-            expect(closed.events().get(0)).toMatchObject(Map.of("type", "tool-input-delta", "text", "\"}"));
+            expect(closed.events().get(0)).toBeInstanceOf(Events.ToolInputDelta.class);
+            expect(((Events.ToolInputDelta) closed.events().get(0)).text()).toBe("\"}");
             expect(obj(closed.tools().get(0).input())).toEqual(Map.of("code", "x", "background", true));
             expect(closed.tools().get(0).native_()).toEqual(Map.of("openai", Map.of(
                     "itemId", "ctc_1", "custom", true, "header", "// @options: {\"background\": true}")));

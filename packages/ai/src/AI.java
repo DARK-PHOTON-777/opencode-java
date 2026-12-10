@@ -53,7 +53,7 @@ public final class AI {
         return Layer.effect(AIService.TAG, Eff.gen(() -> {
             ExecutorService.Interface executor = Executor.current();
             Context http = Eff.await(Effect.<Object>context());
-            opencode.ai.route.Media.Execute media = (opencode.ai.route.Media.Execute) executor;
+            opencode.ai.route.Media.Execute media = executor::execute;
             return new AIService.Interface(
                     Client.textOperations(executor),
                     MediaClient.<ImageRequest, ImageEvent, ImageResponse>operations(media, imageInput()),
