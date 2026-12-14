@@ -15,8 +15,10 @@ package opencode.ai.protocols;
  */
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import effect4j.Eff;
 import effect4j.Effect;
 import effect4j.Schema;
+import opencode.ai.ApiInternal;
 import opencode.ai.Media;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -103,7 +105,8 @@ public final class OpenAIChat {
 
     static Api.Http apiOf(Model model) {
         Model.LanguageFields l = languageOf(model);
-        return l != null && l.api() instanceof Api.Http h ? h : null;
+        // A model stores its API as a view (upstream model.api is the API record with the model's base URL shown).
+        return l != null && l.api() != null && ApiInternal.internal(l.api()) instanceof Api.Http h ? h : null;
     }
 
     static String metadataKeyOf(Model model) {
@@ -143,7 +146,7 @@ public final class OpenAIChat {
     }
 
     static String inlineDataUrl(Media.Asset media) {
-        return Effect.runSync(Shared.requireInlineMedia("OpenAI Chat", media)).dataUrl();
+        return Eff.await(Shared.requireInlineMedia("OpenAI Chat", media)).dataUrl();
     }
 
     /** Native metadata as a `native` map, the shape the lifecycle helpers take. */
@@ -287,7 +290,7 @@ public final class OpenAIChat {
             return out;
         }
         if (!media.kind().name().equalsIgnoreCase("image") && !media.kind().name().equalsIgnoreCase("video"))
-            throw Shared.invalidRequest("OpenAI Chat does not support media type " + media.mediaType());
+            throw new Eff.Failed(Shared.invalidRequest("OpenAI Chat does not support media type " + media.mediaType()));
         String mediaUrl = Shared.mediaUrl(media);
         String url = mediaUrl != null ? mediaUrl : inlineDataUrl(media);
         if (media.kind().name().equalsIgnoreCase("video")) {
@@ -378,7 +381,7 @@ public final class OpenAIChat {
         List<ObjectNode> toolCalls = new ArrayList<>();
         for (ContentPart part : message.content()) {
             if (!List.of("text", "reasoning", "tool-call").contains(part.type()))
-                throw Shared.unsupportedContent("OpenAI Chat", "assistant", List.of("text", "reasoning", "tool-call"));
+                throw new Eff.Failed(Shared.unsupportedContent("OpenAI Chat", "assistant", List.of("text", "reasoning", "tool-call")));
             if (part instanceof TextPart t) {
                 ObjectNode n = JSON.objectNode().put("type", "text").put("text", t.text());
                 ObjectNode cc = cacheFor(options.base(), t.cache());
@@ -755,7 +758,7 @@ public final class OpenAIChat {
         Options.LanguageModelCompatibility declared = compatibilityOf(modelOf(request));
         String reasoningField = declared == null ? null : declared.reasoningField();
         if (reasoningField != null && RESERVED_REASONING_FIELDS.contains(reasoningField))
-            throw Shared.invalidRequest("OpenAI Chat reasoning field conflicts with reserved field " + reasoningField);
+            throw new Eff.Failed(Shared.invalidRequest("OpenAI Chat reasoning field conflicts with reserved field " + reasoningField));
         List<ToolDefinition> definitions = ToolUpdates.flattenTools(request.tools());
         Model model = modelOf(request);
         Options.LanguageModelCompatibility compat = compatibilityOf(model);
@@ -872,12 +875,12 @@ public final class OpenAIChat {
     static String mapFinishReason(JsonNode event, String reason) {
         switch (reason) {
             case "error":
-                throw new AIError(new UnknownProviderError(
-                        "Provider reported an error (finish_reason: error)", Shared.encodeJson(event), null, null));
+                throw new Eff.Failed(new AIError(new UnknownProviderError(
+                        "Provider reported an error (finish_reason: error)", Shared.encodeJson(event), null, null)));
             case "network_error":
-                throw new AIError(new ProviderInternalError(
+                throw new Eff.Failed(new AIError(new ProviderInternalError(
                         "Provider reported a network error (finish_reason: network_error)", Shared.encodeJson(event),
-                        null, null, null));
+                        null, null, null)));
             case "stop":
             case "end":
                 return "stop";
@@ -1171,9 +1174,9 @@ public final class OpenAIChat {
         JsonNode error = event.get("error");
         if (error != null && !error.isNull()) {
             String body = Shared.encodeJson(event);
-            throw new AIError(ProviderError.classifyProviderFailure(new ProviderError.ProviderFailure(str(error, "message"))
+            throw new Eff.Failed(new AIError(ProviderError.classifyProviderFailure(new ProviderError.ProviderFailure(str(error, "message"))
                     .status(error.get("code") != null && error.get("code").isNumber() ? error.get("code").asInt() : null)
-                    .rawBody(body)));
+                    .rawBody(body))));
         }
         List<StreamEvent> events = new ArrayList<>();
         JsonNode choices = event.get("choices");
@@ -1206,7 +1209,7 @@ public final class OpenAIChat {
 
         ReasoningText reasoning = reasoningDelta(delta, state.reasoningField);
         if (state.finish != null && toolList.stream().anyMatch(OpenAIChat::hasToolPayload))
-            throw Shared.eventError(ADAPTER, "OpenAI Chat received content after the finish reason", Shared.encodeJson(event), null);
+            throw new Eff.Failed(Shared.eventError(ADAPTER, "OpenAI Chat received content after the finish reason", Shared.encodeJson(event), null));
 
         String reasoningField = state.reasoningField != null ? state.reasoningField : (reasoning == null ? null : reasoning.field());
         boolean reasoningTextObserved = state.reasoningTextObserved || reasoning != null;
@@ -1326,7 +1329,7 @@ public final class OpenAIChat {
                             extraContent == null ? null
                                     : nativeFor(state.metadataKey, "extraContent", MAPPER.convertValue(extraContent, Object.class))),
                     "OpenAI Chat tool call delta is missing id or name");
-            if (outcome instanceof AIError err) throw err;
+            if (outcome instanceof AIError err) throw new Eff.Failed(err);
             ToolStream.AppendOutcome<Integer> result = (ToolStream.AppendOutcome<Integer>) outcome;
             tools = result.tools();
             if (!result.events().isEmpty()) lifecycle = Lifecycle.start(lifecycle);
@@ -1335,7 +1338,7 @@ public final class OpenAIChat {
 
         boolean incompleteTools = finish != null && (finish.reason().equals("content-filter") || finish.reason().equals("length"));
         if (finish != null && !incompleteTools && state.finish == null && !pendingTools.isEmpty())
-            throw Shared.eventError(ADAPTER, "OpenAI Chat tool call delta is missing id or name", Shared.encodeJson(event), null);
+            throw new Eff.Failed(Shared.eventError(ADAPTER, "OpenAI Chat tool call delta is missing id or name", Shared.encodeJson(event), null));
 
         // Filtering or truncation terminates the response without confirming pending tool calls.
         FinishTools finished = null;
@@ -1390,8 +1393,8 @@ public final class OpenAIChat {
     /** Upstream finishEvents: called at end of stream (done sentinel or EOF). */
     public static List<StreamEvent> finishEvents(ParserState state) {
         if (state.finish == null && state.requireFinishReason)
-            throw new AIError(new InvalidProviderOutputError(
-                    "OpenAI Chat stream ended without finish_reason", null, null, null, "incomplete-stream", ADAPTER));
+            throw new Eff.Failed(new AIError(new InvalidProviderOutputError(
+                    "OpenAI Chat stream ended without finish_reason", null, null, null, "incomplete-stream", ADAPTER)));
         List<StreamEvent> events = new ArrayList<>();
         List<StreamEvent> toolCallEvents = state.finish == null && !state.tools.isEmpty()
                 ? finishTools(state, state.tools, state.customCalls).events()
@@ -1442,9 +1445,59 @@ public final class OpenAIChat {
         try {
             node = MAPPER.readTree(frame);
         } catch (java.io.IOException e) {
-            throw Shared.eventError(ADAPTER, "OpenAI Chat frame is not valid JSON", frame, e);
+            // A typed failure (upstream Effect.fail), not a defect: the stream step surfaces it as InvalidProviderOutput.
+            throw new Eff.Failed(Shared.eventError(ADAPTER, "OpenAI Chat frame is not valid JSON", frame, e));
         }
+        if (!validEvent(node))
+            throw new Eff.Failed(Shared.eventError(ADAPTER, "Invalid openai/chat-completions stream event", frame, null));
         return step(state, node);
+    }
+
+    /** Upstream {@code OpenAIChatEvent} schema: a field that is present and not null must have its declared type. */
+    static boolean validEvent(JsonNode event) {
+        return event.isObject()
+                && optional(event.get("choices"), n -> n.isArray() && allOf(n, OpenAIChat::validChoice))
+                && optional(event.get("usage"), JsonNode::isObject)
+                && optional(event.get("error"), n -> n.isObject()
+                        && n.get("message") != null && n.get("message").isTextual()
+                        && optional(n.get("code"), c -> c.isTextual() || c.isNumber()));
+    }
+
+    private static boolean validChoice(JsonNode choice) {
+        return choice.isObject()
+                && optional(choice.get("delta"), OpenAIChat::validDelta)
+                && optional(choice.get("finish_reason"), JsonNode::isTextual)
+                && optional(choice.get("native_finish_reason"), JsonNode::isTextual)
+                && optional(choice.get("usage"), JsonNode::isObject);
+    }
+
+    private static boolean validDelta(JsonNode delta) {
+        if (!delta.isObject()) return false;
+        for (String key : List.of("content", "refusal", "reasoning_content", "reasoning", "reasoning_text",
+                "reasoning_opaque"))
+            if (!optional(delta.get(key), JsonNode::isTextual)) return false;
+        return optional(delta.get("tool_calls"), n -> n.isArray() && allOf(n, OpenAIChat::validToolCall));
+    }
+
+    private static boolean validToolCall(JsonNode call) {
+        return call.isObject()
+                && optional(call.get("index"), JsonNode::isNumber)
+                && optional(call.get("id"), JsonNode::isTextual)
+                && optional(call.get("function"), f -> f.isObject()
+                        && optional(f.get("name"), JsonNode::isTextual)
+                        && optional(f.get("arguments"), JsonNode::isTextual))
+                && optional(call.get("custom"), c -> c.isObject()
+                        && optional(c.get("name"), JsonNode::isTextual)
+                        && optional(c.get("input"), JsonNode::isTextual));
+    }
+
+    private static boolean optional(JsonNode node, java.util.function.Predicate<JsonNode> valid) {
+        return node == null || node.isNull() || valid.test(node);
+    }
+
+    private static boolean allOf(JsonNode array, java.util.function.Predicate<JsonNode> valid) {
+        for (JsonNode item : array) if (!valid.test(item)) return false;
+        return true;
     }
 
     /** Upstream `protocol.stream.terminal`. */

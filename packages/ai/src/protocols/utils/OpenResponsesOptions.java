@@ -175,7 +175,7 @@ public final class OpenResponsesOptions {
                     if (n < 0 || n > 20) throw new Bad();
                     return n;
                 }),
-                lenient(input.get("reasoningEffort"), value -> literal(value, REASONING_EFFORTS)),
+                lenient(input.get("reasoningEffort"), OpenResponsesOptions::asString),
                 decodeLiteral(input.get("reasoningSummary"), List.of("auto", "concise", "detailed")),
                 lenient(input.get("include"), OpenResponsesOptions::decodeStringList),
                 lenient(input.get("textVerbosity"), OpenResponsesOptions::asString),

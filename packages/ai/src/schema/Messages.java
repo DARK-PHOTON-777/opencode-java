@@ -340,7 +340,9 @@ public final class Messages {
     @SuppressWarnings("unchecked")
     static List<ContentPart> contentWithMedia(Object input) {
         List<ContentPart> out = new ArrayList<>();
-        for (Object part : content(input, true)) {
+        // A single raw media input is not a ContentPart, so it is taken as is rather than through content().
+        List<?> parts = input instanceof MediaPartInput ? List.of(input) : content(input, true);
+        for (Object part : parts) {
             if (part instanceof MediaPartInput m) out.add(MediaPart.make(m));
             else if (part instanceof MediaPart m) out.add(MediaPart.make(new MediaPartInput("media", m.media(), null,
                     m.filename(), m.cache(), m.native_(), null)));
