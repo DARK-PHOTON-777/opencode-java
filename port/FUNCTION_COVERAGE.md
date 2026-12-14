@@ -7,7 +7,7 @@ Function = exported function, const or class. Presence by name only; stubs count
 | schema | 114 | 84 (73%) | 718 | 524 (72%) |
 | util | 48 | 35 (72%) | 134 | 70 (52%) |
 | ai | 292 | 95 (32%) | 1071 | 620 (57%) |
-| core | 594 | 138 (23%) | 2039 | 405 (19%) |
+| core | 594 | 145 (24%) | 2039 | 436 (21%) |
 | cli | 123 | 0 (0%) | 235 | 0 (0%) |
 | tui | 319 | 0 (0%) | 881 | 0 (0%) |
 | server | 72 | 0 (0%) | 143 | 0 (0%) |
@@ -19,7 +19,7 @@ Function = exported function, const or class. Presence by name only; stubs count
 | schema | 96 | 8 | 0 |
 | util | 75 | 73 | 4 |
 | ai | 1640 | 886 | 557 |
-| core | 4313 | 536 | 87 |
+| core | 4313 | 695 | 147 |
 
 Ported files that contain an `UnsupportedOperationException`: 33
 
