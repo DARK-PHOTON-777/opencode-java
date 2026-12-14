@@ -16,15 +16,23 @@ public final class Permission {
     public record AssertInput(String sessionID, String callID, String action, List<String> resources,
             List<String> save, Map<String, Object> metadata) {}
 
-    /** Upstream {@code Permission.BlockedError}: a denied request. */
-    public record BlockedError(List<Object> rules, String permission, List<String> resources) implements Tagged {
+    /**
+     * Upstream {@code Permission.BlockedError}: a denied request. {@code reason} is the policy's own text (null when the
+     * stand-in is built without one); the message is the reason when present, else the generic upstream text.
+     */
+    public record BlockedError(List<Object> rules, String permission, List<String> resources, String reason)
+            implements Tagged {
+        public BlockedError(List<Object> rules, String permission, List<String> resources) {
+            this(rules, permission, resources, null);
+        }
+
         @Override
         public String _tag() {
             return "Permission.BlockedError";
         }
 
         public String message() {
-            return "Permission denied: " + permission;
+            return reason != null ? reason : "Permission denied: " + permission;
         }
     }
 

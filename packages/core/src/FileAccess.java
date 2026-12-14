@@ -17,7 +17,14 @@ public final class FileAccess {
     public record Invocation(String sessionID, String callID) {}
 
     /** Upstream {@code environment} of a target, narrowed to the files backend. */
-    public record Environment(Files.Files_ files) {}
+    public record Environment(Files.Files_ files, String id) {
+        /** The local environment, the only id this stand-in produces by default. */
+        public static final String LOCAL_ID = "local";
+
+        public Environment(Files.Files_ files) {
+            this(files, LOCAL_ID);
+        }
+    }
 
     /** Upstream {@code FileAccess.Target}: a resolved file. */
     public record Target(String absolute, String resource, Environment environment) {}
@@ -32,6 +39,14 @@ public final class FileAccess {
 
         /** Upstream {@code access.locate(path)}: a typed path located to its target. */
         Effect<Target, Object> locate(String path);
+
+        /**
+         * Upstream {@code access.authorizeRead(path, context, { siblingOf })}: resolves a path for reading and asks for
+         * the read permission. Default throws, so fakes that only serve writes need not implement it.
+         */
+        default Effect<Target, Object> authorizeRead(String path, Invocation context, Target siblingOf) {
+            throw new UnsupportedOperationException("authorizeRead: not implemented by this FileAccess");
+        }
     }
 
     /** Upstream {@code FileAccess.always(target)}: the permission save pattern for a file. */

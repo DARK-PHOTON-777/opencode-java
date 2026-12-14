@@ -26,5 +26,10 @@ public interface Context {
     record Options(Object codemode, String permission) {}
 
     /** Upstream {@code { pinned, description }} codemode object. */
-    record Codemode(boolean pinned, String description) {}
+    record Codemode(boolean pinned, String description, boolean idempotent) {
+        /** Upstream {@code { pinned, description }} without the optional {@code idempotent} flag. */
+        public Codemode(boolean pinned, String description) {
+            this(pinned, description, false);
+        }
+    }
 }
