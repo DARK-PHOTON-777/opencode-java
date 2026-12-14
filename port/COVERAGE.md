@@ -9,7 +9,7 @@
 | ai/route | 16 | 15 | 1 | 98 |
 | ai/schema | 7 | 7 | 0 | 0 |
 | ai/utils | 6 | 6 | 0 | 0 |
-| core/(root) | 72 | 7 | 65 | 24781 |
+| core/(root) | 72 | 17 | 55 | 21226 |
 | core/account | 1 | 0 | 1 | 36 |
 | core/artifact | 1 | 0 | 1 | 36 |
 | core/automation | 5 | 0 | 5 | 454 |
@@ -37,7 +37,7 @@
 | core/modal | 1 | 0 | 1 | 150 |
 | core/models-dev | 2 | 0 | 2 | 210 |
 | core/oauth | 4 | 4 | 0 | 0 |
-| core/permission | 3 | 1 | 2 | 149 |
+| core/permission | 3 | 2 | 1 | 20 |
 | core/persistent-pty | 6 | 0 | 6 | 1408 |
 | core/plugin | 110 | 6 | 104 | 16560 |
 | core/project | 3 | 1 | 2 | 230 |
@@ -46,10 +46,10 @@
 | core/reference | 1 | 0 | 1 | 82 |
 | core/ripgrep | 3 | 3 | 0 | 0 |
 | core/session | 73 | 3 | 70 | 18955 |
-| core/shell | 6 | 2 | 4 | 1225 |
-| core/skill | 2 | 1 | 1 | 84 |
+| core/shell | 6 | 6 | 0 | 0 |
+| core/skill | 2 | 2 | 0 | 0 |
 | core/space | 1 | 0 | 1 | 29 |
-| core/tool | 36 | 3 | 33 | 8118 |
+| core/tool | 36 | 14 | 22 | 5194 |
 | core/util | 9 | 9 | 0 | 0 |
 | core/v1 | 8 | 7 | 1 | 269 |
 | core/vcs | 1 | 1 | 0 | 0 |
@@ -59,7 +59,7 @@
 | schema/(root) | 90 | 64 | 26 | 1317 |
 | schema/config | 20 | 20 | 0 | 0 |
 | schema/v1 | 4 | 0 | 4 | 762 |
-| util/(root) | 55 | 29 | 26 | 3717 |
+| util/(root) | 55 | 30 | 25 | 3671 |
 | util/effect | 3 | 0 | 3 | 610 |
 | util/observability | 4 | 2 | 2 | 270 |
 | util/runtime | 3 | 3 | 0 | 0 |
@@ -289,13 +289,8 @@
 - credential.ts (350)
 - environments.ts (95)
 - event-logger.ts (19)
-- file-access.ts (458)
-- file-mutation.ts (194)
-- file-write.ts (112)
 - filesystem.ts (230)
-- flag.ts (87)
 - form.ts (379)
-- formatter.ts (108)
 - generate.ts (395)
 - image.ts (190)
 - instance.ts (219)
@@ -309,12 +304,10 @@
 - location-services.ts (289)
 - location.ts (50)
 - managed-policy.ts (126)
-- mime.ts (106)
 - model-resolver.ts (674)
 - model-retry.ts (132)
 - model.ts (428)
 - models-dev.ts (1044)
-- permission.ts (504)
 - persistent-pty.ts (1)
 - plugin.ts (321)
 - project.ts (562)
@@ -322,11 +315,8 @@
 - pty.ts (324)
 - reference.ts (141)
 - repository-cache.ts (251)
-- ripgrep.ts (328)
 - rpc.ts (288)
 - session.ts (631)
-- shell.ts (1308)
-- skill.ts (350)
 - snapshot.ts (250)
 - space.ts (240)
 - tool-output.ts (241)
@@ -590,7 +580,6 @@
 - models-dev/v1.ts (203)
 
 ### core/permission
-- permission/saved.ts (129)
 - permission/sql.ts (20)
 
 ### core/persistent-pty
@@ -797,15 +786,6 @@
 - session/transfer.ts (392)
 - session/usage.ts (80)
 
-### core/shell
-- shell/capture.ts (276)
-- shell/parse.ts (643)
-- shell/permissions.ts (63)
-- shell/select.ts (243)
-
-### core/skill
-- skill/instructions.ts (84)
-
 ### core/space
 - space/sql.ts (29)
 
@@ -818,10 +798,6 @@
 - tool/plugin/classify.ts (205)
 - tool/plugin/codemode-agents.ts (611)
 - tool/plugin/codemode-worker.ts (197)
-- tool/plugin/edit.ts (393)
-- tool/plugin/file-diff.ts (42)
-- tool/plugin/glob.ts (123)
-- tool/plugin/grep.ts (175)
 - tool/plugin/image-generate.ts (420)
 - tool/plugin/machine.ts (256)
 - tool/plugin/mcp-events.ts (72)
@@ -829,20 +805,13 @@
 - tool/plugin/opencode.ts (326)
 - tool/plugin/patch.ts (354)
 - tool/plugin/question.ts (130)
-- tool/plugin/read.ts (438)
 - tool/plugin/session-interrupt.ts (56)
 - tool/plugin/session-search.ts (92)
-- tool/plugin/shell.ts (817)
-- tool/plugin/skill.ts (73)
 - tool/plugin/subagent.ts (250)
 - tool/plugin/todo.ts (78)
 - tool/plugin/video-generate.ts (514)
 - tool/plugin/webfetch.ts (213)
 - tool/plugin/websearch.ts (194)
-- tool/plugin/write.ts (68)
-- tool/read-filesystem.ts (373)
-- tool/runtime.ts (388)
-- tool/search.ts (34)
 
 ### core/v1
 - v1/config/migrate.ts (269)
@@ -901,7 +870,6 @@
 - base64.test.ts (12)
 - binary.test.ts (19)
 - bom.test.ts (21)
-- bom.ts (46)
 - cross-spawn-spawner.ts (701)
 - effect-flock.ts (325)
 - encode.test.ts (32)
