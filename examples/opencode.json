@@ -3,8 +3,10 @@
   "provider": {
     "baseUrl": "http://localhost:11434/v1",
     "apiKey": "{env:OPENAI_API_KEY}",
+    // Check that your model returns real tool calls: qwen2.5-coder:7b on Ollama wrote them as plain text.
     "model": "qwen2.5-coder:7b"
   },
   "maxSteps": 20,
-  "skills": { "paths": ["~/my-skills"] }
+  // Also offer each skill as its own tool named by its id; helps small local models.
+  "skills": { "paths": ["~/my-skills"], "asTools": true }
 }

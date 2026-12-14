@@ -96,8 +96,51 @@ public final class ExecutorService {
      */
     public static Object rootCause(Object error) {
         Object current = error;
-        while (current instanceof Http.TransportException t && t.getCause() != null) current = t.getCause();
-        return current;
+        while (true) {
+            if (current instanceof Http.TransportException t && t.getCause() != null) current = t.getCause();
+            else if (current instanceof BodyReadFailure b && b.getCause() != null) current = b.getCause();
+            else return current;
+        }
+    }
+
+    /**
+     * A failure while reading a response body, as upstream's DecodeError: the executor's own wrapper around the read's
+     * failure. {@link #rootCause} unwraps it, so the failure itself (a native error or a timeout) is what gets reported.
+     */
+    public static final class BodyReadFailure extends java.io.IOException {
+        private static final long serialVersionUID = 1L;
+
+        public BodyReadFailure(Throwable cause) {
+            super(cause);
+        }
+    }
+
+    /**
+     * Upstream {@code nativeTransportFailure}: the message and optional string {@code code} of a native failure, with the
+     * cause's code used when the failure has none. A non-string code (a DOM exception's numeric code) is not a native
+     * failure. Returns null when there is none.
+     */
+    static NativeFailure nativeTransportFailure(Object error) {
+        if (error instanceof NativeFailure n) return n;
+        if (!(error instanceof Throwable t) || t.getMessage() == null) return null;
+        Object own = rawCode(t);
+        if (own != null && !(own instanceof String)) return null;
+        if (own != null) return new NativeFailure(t.getMessage(), (String) own, t.getCause());
+        if (t.getCause() instanceof Throwable c && c.getMessage() != null && rawCode(c) instanceof String inner)
+            return new NativeFailure(c.getMessage(), inner, c.getCause());
+        return new NativeFailure(t.getMessage(), null, t.getCause());
+    }
+
+    /** The value of a {@code code()} accessor (Node-style error codes), or null when there is none. */
+    private static Object rawCode(Object error) {
+        try {
+            java.lang.reflect.Method m = error.getClass().getMethod("code");
+            if (m.getReturnType() == void.class) return null;
+            m.setAccessible(true);
+            return m.invoke(error);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
     }
 
     /** One of the executor's body limits elapsed while reading the response; {@code scope} names which. */
@@ -128,11 +171,11 @@ public final class ExecutorService {
      */
     public static AIError httpError(Object error, Http.Request request, HttpOperation operation, HttpContext http) {
         Object source = rootCause(error);
-        NativeFailure native_ = source instanceof NativeFailure n ? n : null;
-        String code = native_ == null ? null : native_.code();
-        String detail = code != null && native_.message() != null && !native_.message().contains(code)
-                ? code + ": " + native_.message()
-                : native_ == null ? null : native_.message();
+        NativeFailure nativeFailure = nativeTransportFailure(source);
+        String code = nativeFailure == null ? null : nativeFailure.code();
+        String detail = code != null && nativeFailure.message() != null && !nativeFailure.message().contains(code)
+                ? code + ": " + nativeFailure.message()
+                : nativeFailure == null ? null : nativeFailure.message();
         String message = detail != null ? detail
                 : error instanceof Throwable t && t.getMessage() != null ? t.getMessage() : null;
         String url = request.url();
@@ -142,16 +185,19 @@ public final class ExecutorService {
             return transportError(message != null ? message : "HTTP transport timed out",
                     code != null ? code : "Timeout", timeout, source, http, operation, url);
         }
-        if (!(error instanceof Http.TransportException))
-            return transportError(message != null ? message : "HTTP transport failed", code, null, source, http,
-                    operation, url);
-        if (operation == HttpOperation.READ && error instanceof Http.TransportException t && t.getCause() != null
-                && "DecodeError".equals(t.getCause().getClass().getSimpleName()))
-            return transportError(detail != null ? "Connection lost while reading the response: " + detail
-                    : "Connection lost while reading the response", code, null, source, http, operation, url);
+        // A body read failure is upstream's DecodeError: the raw byte stream decodes nothing, so the failure is a
+        // connection lost while reading (provider output parsing fails later, as InvalidProviderOutput).
+        if (operation == HttpOperation.READ)
+            return transportError(detail != null ? CONNECTION_LOST + ": " + detail : CONNECTION_LOST, code, null,
+                    source, http, operation, url);
+        if (error instanceof Http.TransportException)
+            return transportError(message != null ? message : "HTTP transport failed",
+                    code != null ? code : "TransportError", null, source, http, operation, url);
         return transportError(message != null ? message : "HTTP transport failed", code, null, source, http,
                 operation, url);
     }
+
+    private static final String CONNECTION_LOST = "Connection lost while reading the response";
 
     private static AIError transportError(String message, String code, String timeout, Object cause,
             HttpContext http, HttpOperation operation, String url) {

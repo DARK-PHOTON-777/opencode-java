@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import opencode.ai.Tool;
 import opencode.ai.Tool.ToolFailure;
@@ -18,6 +19,7 @@ import opencode.ai.Tool.ToolFailure;
 public final class SkillTool {
     static final int MAX_FILES = 10;
     private static final ObjectMapper JSON = new ObjectMapper();
+    private static final Pattern ALIAS_ID = Pattern.compile("^[a-zA-Z0-9_-]{1,64}$");
 
     private SkillTool() {}
 
@@ -35,9 +37,32 @@ public final class SkillTool {
                 (input, ctx) -> Effect.suspend(() -> run(registry, input)));
     }
 
+    /**
+     * A tool named after the skill id, taking no arguments, that returns what the {@code skill} tool returns for it.
+     * Small local models sometimes call a skill by name as if it were a tool.
+     */
+    public static Tool aliasTool(Skill.Registry registry, Skill.Info skill) {
+        ObjectNode s = JSON.createObjectNode();
+        s.put("type", "object");
+        s.putObject("properties");
+        return ToolSupport.of(
+                skill.id(),
+                "Load the " + skill.id() + " skill. " + skill.description(),
+                s,
+                (input, ctx) -> Effect.suspend(() -> run(registry, skill.id())));
+    }
+
+    /** Whether a skill id can name a tool: letters, digits, underscore or hyphen, at most 64 characters. */
+    public static boolean isAliasId(String id) {
+        return ALIAS_ID.matcher(id).matches();
+    }
+
     private static Effect<String, ToolFailure> run(Skill.Registry registry, JsonNode input) {
         JsonNode n = input.has("name") ? input.get("name") : input.get("id");
-        String name = n != null && n.isTextual() ? n.asText() : "";
+        return run(registry, n != null && n.isTextual() ? n.asText() : "");
+    }
+
+    private static Effect<String, ToolFailure> run(Skill.Registry registry, String name) {
         var found = registry.get(name);
         if (found.isEmpty()) {
             String avail = registry.list().stream().map(Skill.Info::name).collect(Collectors.joining(", "));

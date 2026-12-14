@@ -66,8 +66,9 @@ public final class Executor {
         return out;
     }
 
+    /** Upstream {@code clampRetryAfterMs}: capped at {@code Number.MAX_SAFE_INTEGER}. */
     private static long clampRetryAfterMs(double millis) {
-        return (long) Math.min(Long.MAX_VALUE / 2, Math.max(0, Math.ceil(millis)));
+        return (long) Math.min(9007199254740991L, Math.max(0, Math.ceil(millis)));
     }
 
     /** The retry gap a response asks for (`retry-after-ms`, then `retry-after` as seconds or an HTTP date), or null. */
@@ -180,25 +181,29 @@ public final class Executor {
     /** Runs a call with a time limit (null means unbounded). On expiry the call is abandoned. */
     static <T> T withLimit(Long millis, Call<T> call, String timeoutMessage, String scope) throws Exception {
         if (millis == null) return call.run();
-        try (var exec = Executors.newVirtualThreadPerTaskExecutor()) {
-            CompletableFuture<T> future = CompletableFuture.supplyAsync(() -> {
-                try {
-                    return call.run();
-                } catch (Exception e) {
-                    throw new java.util.concurrent.CompletionException(e);
-                }
-            }, exec);
+        // The call runs on a worker thread, so it carries the caller's context (middleware, services) with it.
+        Context ctx = Eff.current();
+        CompletableFuture<T> future = CompletableFuture.supplyAsync(() -> {
             try {
-                return future.get(millis, TimeUnit.MILLISECONDS);
-            } catch (ExecutionException e) {
-                if (e.getCause() instanceof Exception ex) throw ex;
-                throw e;
-            } catch (TimeoutException e) {
-                future.cancel(true);
-                throw new LimitElapsed(timeoutMessage, scope);
+                return Eff.withContext(ctx, call::run);
+            } catch (Exception e) {
+                throw new java.util.concurrent.CompletionException(e);
             }
+        }, LIMIT_EXECUTOR);
+        try {
+            return future.get(millis, TimeUnit.MILLISECONDS);
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof Exception ex) throw ex;
+            throw e;
+        } catch (TimeoutException e) {
+            future.cancel(true);
+            throw new LimitElapsed(timeoutMessage, scope);
         }
     }
+
+    /** Workers for {@link #withLimit}; never closed, so an abandoned (stalled) call cannot block its caller. */
+    private static final java.util.concurrent.ExecutorService LIMIT_EXECUTOR =
+            Executors.newVirtualThreadPerTaskExecutor();
 
     /** A call guarded by a time limit. */
     @FunctionalInterface
@@ -226,11 +231,13 @@ public final class Executor {
     /** Status classification: a response with status at or above 400 becomes a typed failure. */
     static Http.Response statusError(Http.Response response) {
         if (response.status() < 400) return response;
-        String body;
+        String body = null;
+        Object cause = null;
         try {
             body = response.text();
         } catch (IOException e) {
-            body = null;
+            // Upstream keeps the failed read's root cause on the status error.
+            cause = ExecutorService.rootCause(e);
         }
         throw new Eff.Failed(httpFailure(new FailureInput(
                 providerMessage(response.request(), response.status(), body),
@@ -239,10 +246,14 @@ public final class Executor {
                 null,
                 ExecutorService.headerDetails(response.headers()),
                 body,
-                null)));
+                cause)));
     }
 
-    /** Body reader that enforces the chunk and whole-request limits. */
+    /**
+     * Body reader that enforces the chunk and whole-request limits, so every way of reading it fails cleanly once it
+     * stalls. Each read of {@link Http.Response#stream()} is limited on its own; every read failure is wrapped in a
+     * {@link ExecutorService.BodyReadFailure} so {@code rootCause} finds the native failure beneath it.
+     */
     private static Http.Response withBodyTimeouts(Http.Response raw, long chunkMs, Long deadlineMs) {
         if (NO_BODY.contains(raw.status()) || (chunkMs <= 0 && deadlineMs == null)) return raw;
         return new Http.Response() {
@@ -255,25 +266,42 @@ public final class Executor {
             }
 
             @Override public byte[] bytes() throws IOException {
-                return limited(raw::bytes);
+                try (InputStream in = stream()) {
+                    return in.readAllBytes();
+                }
             }
 
             @Override public InputStream stream() throws IOException {
-                return new java.io.ByteArrayInputStream(bytes());
+                InputStream source = raw.stream();
+                return new InputStream() {
+                    @Override public int read() throws IOException {
+                        byte[] one = new byte[1];
+                        int n = read(one, 0, 1);
+                        return n <= 0 ? -1 : one[0] & 0xff;
+                    }
+
+                    @Override public int read(byte[] buffer, int off, int len) throws IOException {
+                        Integer n = limited(() -> source.read(buffer, off, len));
+                        return n;
+                    }
+
+                    @Override public void close() throws IOException {
+                        source.close();
+                    }
+                };
             }
 
-            private byte[] limited(IOCall<byte[]> read) throws IOException {
+            /** One read, limited by the chunk limit and the remaining whole-request budget. */
+            private <T> T limited(IOCall<T> read) throws IOException {
                 long budget = deadlineMs == null ? chunkMs : Math.min(chunkMs > 0 ? chunkMs : Long.MAX_VALUE,
                         Math.max(0, deadlineMs - System.currentTimeMillis()));
                 try {
                     return withLimit(budget, read::run,
                             "Timed out waiting for response data", deadlineMs == null ? "chunk" : "total");
                 } catch (LimitElapsed e) {
-                    throw new IOException(new BodyTimeoutError(e.scope));
-                } catch (IOException e) {
-                    throw e;
+                    throw new ExecutorService.BodyReadFailure(new BodyTimeoutError(e.scope));
                 } catch (Exception e) {
-                    throw new IOException(e);
+                    throw new ExecutorService.BodyReadFailure(e);
                 }
             }
         };
@@ -281,28 +309,42 @@ public final class Executor {
 
     @FunctionalInterface
     private interface IOCall<T> {
-        T run() throws IOException;
+        T run() throws Exception;
     }
 
     /** The executor over {@code http}. */
     public static Interface make(Http.Client http) {
-        return (request, middleware) -> Eff.fn(() -> executeOnce(http, request, middleware));
+        return (request, middleware) -> Eff.fn(() -> {
+            Context ctx = Eff.current();
+            // Client middleware wraps scoped middleware, which wraps the call's own middleware.
+            Http.Middleware composed = ExecutorService.composeMiddleware(ctx.getOption(ClientMiddleware),
+                    ExecutorService.composeMiddleware(ctx.getOption(CurrentMiddleware), middleware));
+            Object timeout = ctx.getOption(CurrentTimeout);
+            // Upstream clears the scoped middleware and timeouts while the request runs, so a request a middleware
+            // makes itself is not wrapped again and starts with default timeouts.
+            Context inner = ctx.omit(CurrentMiddleware, CurrentTimeout);
+            return Eff.withContext(inner, () -> executeOnce(http, request, composed, timeout));
+        });
     }
 
     /** Sends {@code request} once: timeouts, transport, body limits and status classification. */
-    private static Http.Response executeOnce(Http.Client http, Http.Request request, Http.Middleware middleware) {
+    private static Http.Response executeOnce(Http.Client http, Http.Request request, Http.Middleware middleware,
+            Object timeoutSetting) {
         long started = System.currentTimeMillis();
-        Options.TimeoutConfig timeout = Options.timeoutConfig(Eff.current().get(CurrentTimeout));
+        Options.TimeoutConfig timeout = Options.timeoutConfig(timeoutSetting);
         Long headers = timeout.headers() == null ? Long.valueOf(DEFAULT_HTTP_TIMEOUT_MS) : millis(timeout.headers());
         Long total = millis(timeout.total());
+        // The request that was actually sent: a middleware may have rewritten it.
+        java.util.concurrent.atomic.AtomicReference<Http.Request> sent =
+                new java.util.concurrent.atomic.AtomicReference<>(request);
         Http.Response raw;
         try {
-            raw = withLimit(headers, () -> sendThrough(http, request, middleware),
+            raw = withLimit(headers, () -> sendThrough(http, sent, request, middleware),
                     "Timed out waiting for response headers", "headers");
         } catch (LimitElapsed e) {
             throw new Eff.Failed(timeoutError(request.url(), HttpOperation.REQUEST, e.getMessage(), e.scope, null));
         } catch (Exception e) {
-            throw new Eff.Failed(ExecutorService.httpError(e, request, HttpOperation.REQUEST, null));
+            throw new Eff.Failed(ExecutorService.httpError(e, sent.get(), HttpOperation.REQUEST, null));
         }
         Long deadline = total == null ? null : started + total;
         Long chunkMs = timeout.chunk() == null ? Long.valueOf(DEFAULT_CHUNK_TIMEOUT_MS) : millis(timeout.chunk());
@@ -310,13 +352,14 @@ public final class Executor {
         return statusError(withBodyTimeouts(raw, chunk, deadline));
     }
 
-    private static Http.Response sendThrough(Http.Client http, Http.Request request, Http.Middleware middleware)
-            throws Exception {
-        Http.Middleware composed = ExecutorService.composeMiddleware(
-                Eff.current().get(ClientMiddleware),
-                ExecutorService.composeMiddleware(Eff.current().get(CurrentMiddleware), middleware));
-        if (composed == null) return http.execute(request);
-        return composed.apply(request, r -> http.execute(r));
+    private static Http.Response sendThrough(Http.Client http, java.util.concurrent.atomic.AtomicReference<Http.Request> sent,
+            Http.Request request, Http.Middleware composed) throws Exception {
+        Http.Handler send = r -> {
+            sent.set(r);
+            return http.execute(r);
+        };
+        if (composed == null) return send.apply(request);
+        return composed.apply(request, send);
     }
 
     /** The executor over the HttpClient in context. */

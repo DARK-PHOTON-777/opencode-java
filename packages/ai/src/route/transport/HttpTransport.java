@@ -64,9 +64,18 @@ public final class HttpTransport {
             if (request.http() == null || request.http().body() == null) {
                 return new BodyWithOverlay(body, encodeBody.apply(body));
             }
+            // Protocols lower to Jackson object nodes as well as maps; both are JSON records upstream.
+            Map<String, Object> record = null;
             if (body instanceof Map<?, ?>) {
                 @SuppressWarnings("unchecked")
-                Map<String, Object> overlaid = Options.mergeJsonRecords((Map<String, Object>) body, request.http().body());
+                Map<String, Object> asMap = (Map<String, Object>) body;
+                record = asMap;
+            } else if (body instanceof com.fasterxml.jackson.databind.node.ObjectNode node) {
+                record = new com.fasterxml.jackson.databind.ObjectMapper().convertValue(node,
+                        new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
+            }
+            if (record != null) {
+                Map<String, Object> overlaid = Options.mergeJsonRecords(record, request.http().body());
                 if (overlaid == null) overlaid = Map.of();
                 return new BodyWithOverlay(overlaid, Shared.encodeJson(overlaid));
             }

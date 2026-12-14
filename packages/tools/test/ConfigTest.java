@@ -69,6 +69,16 @@ class ConfigTest {
     }
 
     @Test
+    void skillsAsToolsIsOffUnlessTrue() throws Exception {
+        w("proj/opencode.json", "{\"provider\":{\"baseUrl\":\"u\"}}");
+        assertThat(load(null, Map.of()).skillsAsTools()).isFalse();
+        w("proj/opencode.json", "{\"provider\":{\"baseUrl\":\"u\"},\"skills\":{\"asTools\":true}}");
+        assertThat(load(null, Map.of()).skillsAsTools()).isTrue();
+        w("proj/opencode.json", "{\"provider\":{\"baseUrl\":\"u\"},\"skills\":{\"asTools\":\"true\"}}");
+        assertThat(load(null, Map.of()).skillsAsTools()).isFalse();
+    }
+
+    @Test
     void missingBaseUrlFails() throws Exception {
         w("proj/opencode.json", "{\"provider\":{\"model\":\"m\"}}");
         assertThatThrownBy(() -> load(null, Map.of())).isInstanceOf(Config.ConfigError.class)

@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-[ -d libs ] || bash scripts/fetch-deps.sh
+bash scripts/fetch-deps.sh   # idempotent: fetches only missing jars
 
 rm -rf out && mkdir -p out
 

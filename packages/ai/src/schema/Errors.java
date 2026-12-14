@@ -325,6 +325,11 @@ public final class Errors {
             return partial;
         }
 
+        /** Upstream {@code override readonly cause = this.reason}: the reason itself (getCause is the native cause). */
+        public AIErrorReason cause() {
+            return reason;
+        }
+
         @Override
         public String getMessage() {
             return reason.message();

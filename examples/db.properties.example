@@ -1,0 +1,21 @@
+# Copy this file to db.properties in the project folder (or pass --config FILE).
+#
+# Each profile is a prefix: demo.url, demo.user, demo.password.
+# Use --profile demo to select it. Without --profile the profile is "default".
+#
+# url       JDBC URL. Needs the matching driver jar in jdbc/.
+# user      Database user. Leave empty if the URL carries it.
+# password  Plain text, or env:VARIABLE_NAME to read it from an environment variable (preferred).
+#
+# Use a database account that can only SELECT. See README.md.
+# Windows paths need escaping in this file: C:\\data\\app
+
+# Demo: an H2 file database (pure Java driver, no native code).
+demo.url=jdbc:h2:file:./data/demo
+demo.user=sa
+demo.password=
+
+# Example of a real server, password kept in an environment variable:
+# prod.url=jdbc:postgresql://db.example.internal:5432/app
+# prod.user=report_reader
+# prod.password=env:PROD_DB_PASSWORD

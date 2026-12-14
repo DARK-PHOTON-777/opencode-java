@@ -7,6 +7,8 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import opencode.ai.Tool;
 import opencode.ai.Tool.ToolFailure;
@@ -15,6 +17,8 @@ import opencode.ai.Tool.ToolFailure;
 public final class ShellTool {
     private static final ObjectMapper JSON = new ObjectMapper();
     static final int MAX_CHARS = 30000;
+    /** Shell children that are running now, so a cancelled turn can kill them from another thread. */
+    private static final Set<Process> RUNNING = ConcurrentHashMap.newKeySet();
 
     private ShellTool() {}
 
@@ -45,6 +49,7 @@ public final class ShellTool {
                     } catch (Exception e) {
                         return Effect.fail(new ToolFailure("Failed to start command: " + e.getMessage()));
                     }
+                    RUNNING.add(proc);
                     ByteArrayOutputStream buf = new ByteArrayOutputStream();
                     Thread reader = Thread.ofVirtual().start(() -> {
                         try (var is = proc.getInputStream()) {
@@ -63,9 +68,11 @@ public final class ShellTool {
                         done = proc.waitFor(timeout, TimeUnit.SECONDS);
                     } catch (InterruptedException e) {
                         killTree(proc);
+                        RUNNING.remove(proc);
                         Thread.currentThread().interrupt();
                         return Effect.fail(new ToolFailure("Interrupted"));
                     }
+                    RUNNING.remove(proc);
                     if (!done) killTree(proc);
                     try {
                         reader.join(2000);
@@ -84,6 +91,11 @@ public final class ShellTool {
                     if (code != 0) out = out + (out.isEmpty() || out.endsWith("\n") ? "" : "\n") + "exit code " + code;
                     return Effect.succeed(out);
                 }));
+    }
+
+    /** Kills every shell command that is still running, along with its children. */
+    public static void killRunning() {
+        for (Process p : RUNNING) killTree(p);
     }
 
     private static void killTree(Process p) {

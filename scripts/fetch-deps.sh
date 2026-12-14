@@ -17,6 +17,7 @@ deps=(
   "org/yaml/snakeyaml                                  snakeyaml                        2.3"
   "org/assertj/assertj-core                            assertj-core                     3.26.3"
   "org/junit/platform/junit-platform-console-standalone junit-platform-console-standalone 1.11.3"
+  "com/h2database/h2                                   h2                               2.3.232"
 )
 
 for d in "${deps[@]}"; do
