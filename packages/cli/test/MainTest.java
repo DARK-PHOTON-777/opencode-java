@@ -15,7 +15,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
+import sun.misc.Signal;
 
 /** The CLI end to end against a fake OpenAI-compatible server. */
 class MainTest {
@@ -101,7 +104,109 @@ class MainTest {
             assertThat(r.err()).contains("boom");
             assertThat(r.out()).contains("first answer").contains("second answer").contains("No skills found.");
             assertThat(requests).hasSize(3);
-            assertThat(requests.get(2)).contains("two").contains("first answer").contains("three").doesNotContain("\"one\"");
+            assertThat(requests.get(2)).contains("two").contains("first answer").contains("three").contains("\"one\"");
+        } finally {
+            srv.stop(0);
+        }
+    }
+
+    /** A step that finished with a tool call and result stays in history when a later step of the turn fails. */
+    @Test
+    void completedStepsSurviveAFailedTurn() throws Exception {
+        List<String> requests = new ArrayList<>();
+        HttpServer srv = server(requests,
+                new Reply(200, sse("{\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"c1\",\"function\":"
+                        + "{\"name\":\"bash\",\"arguments\":\"{\\\"command\\\":\\\"echo step-one-done\\\"}\"}}]}}]}",
+                        "{\"choices\":[{\"delta\":{},\"finish_reason\":\"tool_calls\"}]}")),
+                new Reply(400, "{\"error\":{\"message\":\"boom\"}}"),
+                new Reply(200, text("second answer")));
+        try {
+            cfg(url(srv));
+            Out r = run("first\nsecond\n/exit\n", "--dir", dir.toString());
+            assertThat(r.code()).isZero();
+            assertThat(r.err()).contains("boom");
+            assertThat(requests).hasSize(3);
+            assertThat(requests.get(2)).contains("first").contains("echo step-one-done").contains("step-one-done")
+                    .contains("second");
+        } finally {
+            srv.stop(0);
+        }
+    }
+
+    @Test
+    void emptyReplyIsReportedOnStderr() throws Exception {
+        List<String> requests = new ArrayList<>();
+        HttpServer srv = server(requests, new Reply(200, text("")));
+        try {
+            cfg(url(srv));
+            Out r = run("", "--dir", dir.toString(), "-p", "hi");
+            assertThat(r.code()).isZero();
+            assertThat(r.err()).contains("(empty reply from model)");
+            assertThat(r.out()).doesNotContain("(empty reply");
+        } finally {
+            srv.stop(0);
+        }
+    }
+
+    @Test
+    void agentsMdFromGlobalConfigAndProjectGoIntoSystemPrompt() throws Exception {
+        Path home = dir.resolve("home");
+        Path global = Files.createDirectories(home.resolve(".config/opencode")).resolve("AGENTS.md");
+        Files.writeString(global, "Global rule: be brief.");
+        Files.writeString(dir.resolve("AGENTS.md"), "Project rule: use tabs.");
+        List<String> requests = new ArrayList<>();
+        HttpServer srv = server(requests, new Reply(200, text("ok")));
+        String oldHome = System.getProperty("user.home");
+        System.setProperty("user.home", home.toString());
+        try {
+            cfg(url(srv));
+            Out r = run("", "--dir", dir.toString(), "-p", "hello");
+            assertThat(r.code()).as(r.err()).isZero();
+            assertThat(requests.get(0))
+                    .contains("Instructions from: " + global.toAbsolutePath().normalize() + "\\nGlobal rule: be brief.")
+                    .contains("Instructions from: " + dir.resolve("AGENTS.md").toAbsolutePath().normalize()
+                            + "\\nProject rule: use tabs.");
+        } finally {
+            System.setProperty("user.home", oldHome);
+            srv.stop(0);
+        }
+    }
+
+    /** Ctrl-C during a turn cancels it, kills the running shell command, and returns to the prompt. */
+    @EnabledOnOs({OS.LINUX, OS.MAC})
+    @Test
+    void ctrlCCancelsRunningShellCommandAndReturnsToPrompt() throws Exception {
+        List<String> requests = new ArrayList<>();
+        HttpServer srv = server(requests, new Reply(200, sse(
+                "{\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"c1\",\"function\":{\"name\":\"bash\","
+                        + "\"arguments\":\"{\\\"command\\\":\\\"echo $$ > pid.txt; sleep 30; echo done\\\"}\"}}]}}]}",
+                "{\"choices\":[{\"delta\":{},\"finish_reason\":\"tool_calls\"}]}")));
+        ByteArrayOutputStream o = new ByteArrayOutputStream(), e = new ByteArrayOutputStream();
+        int[] code = {-1};
+        try {
+            cfg(url(srv));
+            Thread t = new Thread(() -> code[0] = Main.run(new String[] {"--dir", dir.toString()},
+                    new ByteArrayInputStream("run it\n/exit\n".getBytes(StandardCharsets.UTF_8)),
+                    new PrintStream(o, true, StandardCharsets.UTF_8), new PrintStream(e, true, StandardCharsets.UTF_8),
+                    true));
+            t.start();
+            Path pidFile = dir.resolve("pid.txt");
+            long deadline = System.nanoTime() + 20_000_000_000L;
+            while (!Files.exists(pidFile) && System.nanoTime() < deadline) Thread.sleep(50);
+            assertThat(pidFile).exists();
+            long pid = Long.parseLong(Files.readString(pidFile).strip());
+            Signal.raise(new Signal("INT"));
+            t.join(30_000);
+            assertThat(t.isAlive()).isFalse();
+            assertThat(code[0]).isZero();
+            assertThat(e.toString(StandardCharsets.UTF_8)).contains("[cancelled]");
+            assertThat(o.toString(StandardCharsets.UTF_8)).contains("> ").doesNotContain("\ndone");
+            // The cancelled worker must not carry on with the loop after the prompt has returned.
+            Thread.sleep(2_000);
+            assertThat(requests).hasSize(1);
+            while (ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false) && System.nanoTime() < deadline)
+                Thread.sleep(50);
+            assertThat(ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false)).isFalse();
         } finally {
             srv.stop(0);
         }
