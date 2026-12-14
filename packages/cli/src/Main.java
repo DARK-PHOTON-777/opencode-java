@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -24,6 +25,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import opencode.ai.AI;
 import opencode.ai.Loop;
 import opencode.ai.Model;
+import opencode.ai.Tool;
 import opencode.ai.Text;
 import opencode.ai.providers.OpenAICompatible;
 import opencode.ai.schema.Events.Finish;
@@ -130,6 +132,7 @@ public final class Main {
 
         List<Object> tools = new ArrayList<>(Runtime.builtins(dir));
         tools.add(SkillTool.tool(registry));
+        if (cfg.skillsAsTools()) addSkillAliases(tools, registry, err);
 
         List<Object> history = new ArrayList<>();
         String system = systemPrompt(cfg, registry, instructions(dir, home, err));
@@ -165,6 +168,21 @@ public final class Main {
     private static String next(String[] args, int i, String flag) {
         if (i >= args.length) throw new IllegalArgumentException("Missing value for " + flag);
         return args[i];
+    }
+
+    /** One tool per skill, named by its id, for the models that call a skill as if it were a tool. */
+    static void addSkillAliases(List<Object> tools, Skill.Registry registry, PrintStream err) {
+        Set<String> taken = new HashSet<>();
+        for (Object t : tools) taken.add(((Tool) t).name());
+        for (Skill.Info s : registry.list()) {
+            if (!SkillTool.isAliasId(s.id())) {
+                err.println("[skills] not offered as a tool, id must match ^[a-zA-Z0-9_-]{1,64}$: " + s.id());
+            } else if (!taken.add(s.id())) {
+                err.println("[skills] not offered as a tool, name is already a tool: " + s.id());
+            } else {
+                tools.add(SkillTool.aliasTool(registry, s));
+            }
+        }
     }
 
     static String systemPrompt(Config cfg, Skill.Registry registry, String instructions) {

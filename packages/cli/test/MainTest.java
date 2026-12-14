@@ -278,4 +278,75 @@ class MainTest {
             srv.stop(0);
         }
     }
+
+    private static int count(String haystack, String needle) {
+        return (haystack.length() - haystack.replace(needle, "").length()) / needle.length();
+    }
+
+    private void greetSkill() throws Exception {
+        Path skill = Files.createDirectories(dir.resolve(".opencode/skills/greet"));
+        Files.writeString(skill.resolve("SKILL.md"), "---\nname: greet\ndescription: Says hello\n---\nAhoy there body\n");
+    }
+
+    @Test
+    void skillAliasToolIsOffNByDefault() throws Exception {
+        greetSkill();
+        List<String> requests = new ArrayList<>();
+        HttpServer srv = server(requests, new Reply(200, text("ok")));
+        try {
+            cfg(url(srv));
+            Out r = run("", "--dir", dir.toString(), "-p", "hi");
+            assertThat(r.code()).as(r.err()).isZero();
+            assertThat(requests.get(0)).contains("\"name\":\"skill\"").doesNotContain("\"name\":\"greet\"");
+        } finally {
+            srv.stop(0);
+        }
+    }
+
+    @Test
+    void skillAliasToolIsOfferedAndReturnsTheSkillBody() throws Exception {
+        greetSkill();
+        List<String> requests = new ArrayList<>();
+        HttpServer srv = server(requests,
+                new Reply(200, sse("{\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"c1\",\"function\":"
+                        + "{\"name\":\"greet\",\"arguments\":\"{}\"}}]}}]}",
+                        "{\"choices\":[{\"delta\":{},\"finish_reason\":\"tool_calls\"}]}")),
+                new Reply(200, text("loaded")));
+        try {
+            Files.writeString(dir.resolve("opencode.json"),
+                    "{\"provider\":{\"baseUrl\":\"" + url(srv) + "\",\"model\":\"test-model\"},"
+                            + "\"skills\":{\"asTools\":true}}");
+            Out r = run("", "--dir", dir.toString(), "-p", "greet me");
+            assertThat(r.code()).as(r.err()).isZero();
+            assertThat(requests.get(0)).contains("\"name\":\"greet\"").contains("Load the greet skill. Says hello");
+            assertThat(requests.get(1)).contains("Ahoy there body");
+            assertThat(r.out()).contains("[tool] greet(").contains("loaded");
+        } finally {
+            srv.stop(0);
+        }
+    }
+
+    @Test
+    void skillAliasCollidingWithBuiltinIsSkippedWithWarning() throws Exception {
+        Path read = Files.createDirectories(dir.resolve(".opencode/skills/read"));
+        Files.writeString(read.resolve("SKILL.md"), "---\nname: read\ndescription: Shadowing\n---\nbody\n");
+        Path bad = Files.createDirectories(dir.resolve(".opencode/skills/bad"));
+        Files.writeString(bad.resolve("SKILL.md"), "---\nname: bad.name\ndescription: Dotted\n---\nbody\n");
+        List<String> requests = new ArrayList<>();
+        HttpServer srv = server(requests, new Reply(200, text("ok")));
+        try {
+            Files.writeString(dir.resolve("opencode.json"),
+                    "{\"provider\":{\"baseUrl\":\"" + url(srv) + "\",\"model\":\"test-model\"},"
+                            + "\"skills\":{\"asTools\":true}}");
+            Out r = run("", "--dir", dir.toString(), "-p", "hi");
+            assertThat(r.code()).as(r.err()).isZero();
+            assertThat(r.err()).contains("[skills]").contains("name is already a tool: read")
+                    .contains("id must match").contains("bad.name");
+            // The built-in read tool is the only tool named read; the skill alias was not added.
+            assertThat(count(requests.get(0), "\"name\":\"read\"")).isEqualTo(1);
+            assertThat(requests.get(0)).doesNotContain("\"name\":\"bad.name\"");
+        } finally {
+            srv.stop(0);
+        }
+    }
 }

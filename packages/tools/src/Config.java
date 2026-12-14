@@ -17,7 +17,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Slim port of config.ts + config/variable.ts: layered JSONC config with {env:VAR} / {file:path} substitution. */
-public record Config(Provider provider, String systemPrompt, int maxSteps, List<String> skillPaths) {
+public record Config(Provider provider, String systemPrompt, int maxSteps, List<String> skillPaths,
+        boolean skillsAsTools) {
     public static final int DEFAULT_MAX_STEPS = 25;
 
     public record Provider(String baseUrl, String apiKey, String model, Double temperature, Integer maxTokens) {}
@@ -182,6 +183,8 @@ public record Config(Provider provider, String systemPrompt, int maxSteps, List<
         if (sp.isArray()) sp.forEach(x -> {
             if (x.isTextual()) paths.add(x.asText());
         });
-        return new Config(provider, str(root, "systemPrompt"), maxSteps, List.copyOf(paths));
+        JsonNode asTools = root.path("skills").path("asTools");
+        boolean skillsAsTools = asTools.isBoolean() && asTools.booleanValue();
+        return new Config(provider, str(root, "systemPrompt"), maxSteps, List.copyOf(paths), skillsAsTools);
     }
 }
