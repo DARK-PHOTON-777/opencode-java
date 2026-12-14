@@ -70,6 +70,25 @@ class MainTest {
         return "http://127.0.0.1:" + srv.getAddress().getPort() + "/v1";
     }
 
+    /** Ollama and OpenAI end a stream with a usage-only chunk whose choices list is empty. */
+    @Test
+    void usageOnlyChunkWithEmptyChoices() throws Exception {
+        List<String> requests = new ArrayList<>();
+        HttpServer srv = server(requests, new Reply(200, sse(
+                "{\"choices\":[{\"delta\":{\"content\":\"hi there\"}}]}",
+                "{\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}",
+                "{\"choices\":[],\"usage\":{\"prompt_tokens\":9,\"completion_tokens\":3}}")));
+        try {
+            cfg(url(srv));
+            Out r = run("", "--dir", dir.toString(), "-p", "hello");
+            assertThat(r.err()).doesNotContain("Error").contains("output=3");
+            assertThat(r.code()).isZero();
+            assertThat(r.out()).contains("hi there");
+        } finally {
+            srv.stop(0);
+        }
+    }
+
     @Test
     void historyKeptAcrossTurnsAndProviderErrorContinues() throws Exception {
         List<String> requests = new ArrayList<>();

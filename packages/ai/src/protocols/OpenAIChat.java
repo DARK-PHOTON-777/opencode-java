@@ -1012,7 +1012,8 @@ public final class OpenAIChat {
     }
 
     static String str(JsonNode n, String key) {
-        JsonNode v = n.get(key);
+        // A usage-only chunk has no delta; upstream reads it as `delta?.field`.
+        JsonNode v = n == null ? null : n.get(key);
         return v == null || !v.isTextual() ? null : v.asText();
     }
 
