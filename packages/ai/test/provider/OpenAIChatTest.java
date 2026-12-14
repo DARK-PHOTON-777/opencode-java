@@ -1,25 +1,165 @@
 package opencode.ai.protocols;
 
+import static effect4j.test.Expect.expect;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import effect4j.Eff;
+import effect4j.Exit;
+import effect4j.test.T;
+import java.util.List;
+import java.util.Map;
+import opencode.ai.AIService;
+import opencode.ai.Api;
+import opencode.ai.Model;
+import opencode.ai.Text;
+import opencode.ai.Text.LLMRequestInput;
+import opencode.ai.lib.Effect;
+import opencode.ai.lib.Http;
+import opencode.ai.lib.OpenAIChunks;
+import opencode.ai.lib.Response;
+import opencode.ai.lib.Sse;
+import opencode.ai.route.Auth;
+import opencode.ai.route.Client;
+import opencode.ai.schema.Errors.AIError;
+import opencode.ai.schema.Events.Finish;
+import opencode.ai.schema.Events.LLMResponse;
+import opencode.ai.schema.Events;
+import opencode.ai.schema.Tools.ToolDefinitionInput;
+import opencode.ai.schema.Events.Usage;
+import opencode.ai.schema.Messages.LLMRequest;
+import opencode.ai.schema.Messages.Message;
+import opencode.ai.schema.Messages.ToolCallPart;
+import opencode.ai.schema.Messages.ToolCallPartInput;
+import opencode.ai.schema.Messages.ToolResultPartInput;
+import opencode.ai.schema.Options;
+import opencode.ai.schema.Tools.ToolDefinition;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Port of ai/test/provider/openai-chat.test.ts. 90 cases; bodies pending (see status file). */
+/**
+ * Port of ai/test/provider/openai-chat.test.ts. 90 cases, titles verbatim, in upstream order.
+ *
+ * <p>Translated and enabled: "prepares OpenAI Chat payload", "replaces characters providers reject in replayed names of
+ * undeclared tool calls", "omits stream usage options when compatibility disables them", "parses text and usage stream
+ * fixtures", "assembles streamed tool call input", "fails HTTP provider errors before stream parsing". The other cases stay
+ * {@code @Disabled} with their bodies pending.
+ */
 class OpenAIChatTest {
+  private static final ObjectMapper JSON = new ObjectMapper();
+
+  /** Upstream {@code model}: gpt-4o-mini on the Chat API at a test host, with a bearer key. */
+  static Model model() {
+    Api.Http api = opencode.ai.protocols.OpenAIChat.api.with(new Api.LanguagePatch(
+        "https://api.openai.test/v1/", null, "openai", Auth.bearer("test"), null, null, null, null));
+    return opencode.ai.lib.Model.languageModel("gpt-4o-mini", "openai", api);
+  }
+
+  /** Upstream {@code request}: a system prompt and "Say hello.", maxTokens 20, temperature 0. */
+  static LLMRequest request() {
+    return Text.request(new LLMRequestInput(model(), "You are concise.", null, null, null, null, null, "Say hello.",
+        null, new Options.GenerationOptionsFields(20.0, 0.0, null, null, null, null, null, null), null, null, null,
+        null));
+  }
+
+  /** The prepared transport body as a plain map (upstream {@code prepared.body}). */
+  static Map<String, Object> bodyOf(Map<String, Object> prepared) {
+    return JSON.convertValue(prepared.get("body"), Map.class);
+  }
+
+  /** Upstream {@code prepared.body.messages[index]}. */
+  @SuppressWarnings("unchecked")
+  static Map<String, Object> messageAt(Map<String, Object> body, int index) {
+    return ((List<Map<String, Object>>) body.get("messages")).get(index);
+  }
+
+  /** The typed error an effect fails with (upstream {@code Effect.flip}). */
+  static AIError failureOf(effect4j.Effect<?, AIError> eff) {
+    Exit<?, AIError> exit = T.exit(eff, Eff.current());
+    if (exit instanceof Exit.Failure<?, AIError> failure) return failure.error();
+    throw new AssertionError("expected the effect to fail");
+  }
+
+  /** Upstream {@code usage} in the text fixture: 5 in, 2 out, 1 cached, 2 cache writes, with the raw OpenAI payload. */
+  static Usage textFixtureUsage() {
+    Map<String, Object> raw = Map.of(
+        "prompt_tokens", 5,
+        "completion_tokens", 2,
+        "total_tokens", 7,
+        "prompt_tokens_details", Map.of("cached_tokens", 1, "cache_write_tokens", 2),
+        "completion_tokens_details", Map.of("reasoning_tokens", 0));
+    return new Usage(null, 5.0, 2.0, 2.0, 1.0, 2.0, 0.0, 7.0, null, null, null, null, null, null,
+        Map.of("openai", raw));
+  }
+
   @Test
-  @Disabled("needs: ai/src/protocols/openai-chat.ts (route/client, route/transport, ai test lib, providers unported)")
   @DisplayName("OpenAI Chat route > prepares OpenAI Chat payload")
-  void case001() {}
+  void case001() {
+    Effect.effect(() -> {
+      Map<String, Object> prepared = Eff.await(Client.compileRequest(request()));
+
+      expect(bodyOf(prepared)).toMatchObject(Map.of(
+          "model", "gpt-4o-mini",
+          "messages", List.of(
+              Map.of("role", "system", "content", "You are concise."),
+              Map.of("role", "user", "content", "Say hello.")),
+          "stream", true,
+          "stream_options", Map.of("include_usage", true),
+          "store", false,
+          "max_completion_tokens", 20,
+          "temperature", 0));
+      return null;
+    });
+  }
 
   @Test
-  @Disabled("needs: ai/src/protocols/openai-chat.ts (route/client, route/transport, ai test lib, providers unported)")
   @DisplayName("OpenAI Chat route > replaces characters providers reject in replayed names of undeclared tool calls")
-  void case002() {}
+  void case002() {
+    Effect.effect(() -> {
+      ToolCallPart invented = ToolCallPart.make(new ToolCallPartInput("call_1", "opencode.session.search", null,
+          Map.of(), null, null, null, null));
+      ToolCallPart declared = ToolCallPart.make(new ToolCallPartInput("call_2", "weather.get", null,
+          Map.of(), null, null, null, null));
+      ToolDefinition weather = ToolDefinition.make(new ToolDefinitionInput("weather.get", "Weather", Map.of("type", "object"), null, null, null,
+          null));
+      LLMRequest request = Text.request(new LLMRequestInput(model(), null, List.of(weather), null, null, null, null,
+          null, List.of(
+              Message.assistant(List.of(invented, declared)),
+              Message.tool(new ToolResultPartInput(invented.id(), invented.name(), null, "unknown tool", "error",
+                  null, null, null, null)),
+              Message.tool(new ToolResultPartInput(declared.id(), declared.name(), null, "sunny", "text", null,
+                  null, null, null))),
+          null, null, null, null, null));
+      Map<String, Object> prepared = Eff.await(Client.compileRequest(request));
+
+      // A declared name stays as declared, for providers that accept it.
+      expect(messageAt(bodyOf(prepared), 0)).toMatchObject(Map.of(
+          "role", "assistant",
+          "tool_calls", List.of(
+              Map.of("id", "call_1", "function", Map.of("name", "opencode_session_search")),
+              Map.of("id", "call_2", "function", Map.of("name", "weather.get")))));
+      return null;
+    });
+  }
 
   @Test
-  @Disabled("needs: ai/src/protocols/openai-chat.ts (route/client, route/transport, ai test lib, providers unported)")
   @DisplayName("OpenAI Chat route > omits stream usage options when compatibility disables them")
-  void case003() {}
+  void case003() {
+    Effect.effect(() -> {
+      // An API that declares no capabilities gives none to the model; the change then sets only streamUsage.
+      Object declared = model().language().capabilities();
+      Options.Capabilities base = declared == null ? new Options.Capabilities(null, null, null, null, null, null,
+          null, null, null, null, null) : (Options.Capabilities) declared;
+      Model noStreamUsage = opencode.ai.lib.Model.withCapabilities(model(), new Options.Capabilities(
+          base.tools(), base.reasoning(), base.cache(), base.structuredOutput(), base.temperature(), base.topP(),
+          base.topK(), base.systemUpdates(), base.store(), false, base.serviceTier()));
+      Map<String, Object> prepared = Eff.await(Client.compileRequest(Text.request(new LLMRequestInput(
+          noStreamUsage, null, null, null, null, null, null, "Hello", null, null, null, null, null, null))));
+
+      expect(bodyOf(prepared).containsKey("stream_options")).toBeFalse();
+      return null;
+    });
+  }
 
   @Test
   @Disabled("needs: ai/src/protocols/openai-chat.ts (route/client, route/transport, ai test lib, providers unported)")
@@ -222,9 +362,31 @@ class OpenAIChatTest {
   void case043() {}
 
   @Test
-  @Disabled("needs: ai/src/protocols/openai-chat.ts (route/client, route/transport, ai test lib, providers unported)")
   @DisplayName("OpenAI Chat route > parses text and usage stream fixtures")
-  void case044() {}
+  void case044() {
+    String body = Sse.sseEvents(
+        OpenAIChunks.deltaChunk(Map.of("role", "assistant", "content", "Hello")),
+        OpenAIChunks.deltaChunk(Map.of("content", "!")),
+        OpenAIChunks.deltaChunk(Map.of(), "stop"),
+        OpenAIChunks.usageChunk(Map.of(
+            "prompt_tokens", 5,
+            "completion_tokens", 2,
+            "total_tokens", 7,
+            "prompt_tokens_details", Map.of("cached_tokens", 1, "cache_write_tokens", 2),
+            "completion_tokens_details", Map.of("reasoning_tokens", 0))));
+    Effect.testEffect(Http.fixedResponse(body)).effect(() -> {
+      LLMResponse response = Eff.await(Response.generateResponse(request(), null));
+
+      expect(response.text()).toBe("Hello!");
+      expect(response.events()).toEqual(List.of(
+          new Events.TextStart("text-0", null),
+          new Events.TextDelta("text-0", "Hello", null),
+          new Events.TextDelta("text-0", "!", null),
+          new Events.TextEnd("text-0", null, null),
+          new Finish("stop", null, "stop", textFixtureUsage(), null, null)));
+      return null;
+    });
+  }
 
   @Test
   @Disabled("needs: ai/src/protocols/openai-chat.ts (route/client, route/transport, ai test lib, providers unported)")
@@ -382,9 +544,32 @@ class OpenAIChatTest {
   void case075() {}
 
   @Test
-  @Disabled("needs: ai/src/protocols/openai-chat.ts (route/client, route/transport, ai test lib, providers unported)")
   @DisplayName("OpenAI Chat route > assembles streamed tool call input")
-  void case076() {}
+  void case076() {
+    String body = Sse.sseEvents(
+        OpenAIChunks.deltaChunk(Map.of("role", "assistant", "tool_calls", List.of(Map.of(
+            "index", 0, "id", "call_1", "function", Map.of("name", "lookup", "arguments", "{\"query\""))))),
+        OpenAIChunks.deltaChunk(Map.of("tool_calls", List.of(Map.of(
+            "index", 0, "function", Map.of("arguments", ":\"weather\"}"))))),
+        OpenAIChunks.deltaChunk(Map.of(), "tool_calls"));
+    LLMRequest withTool = Text.request(new LLMRequestInput(model(), "You are concise.", List.of(
+        ToolDefinition.make(new ToolDefinitionInput("lookup", "Lookup data", Map.of("type", "object"), null, null, null,
+        null))),
+        null, null, null, null, "Say hello.", null,
+        new Options.GenerationOptionsFields(20.0, 0.0, null, null, null, null, null, null), null, null, null, null));
+    Effect.testEffect(Http.fixedResponse(body)).effect(() -> {
+      LLMResponse response = Eff.await(Response.generateResponse(withTool, null));
+
+      expect(response.events()).toEqual(List.of(
+          new Events.ToolInputStart("call_1", "lookup", null, null, null),
+          new Events.ToolInputDelta("call_1", "lookup", null, "{\"query\"", Map.of()),
+          new Events.ToolInputDelta("call_1", "lookup", null, ":\"weather\"}", Map.of("query", "weather")),
+          new Events.ToolInputEnd("call_1", "lookup", null, null),
+          new Events.ToolCall("call_1", "lookup", null, Map.of("query", "weather"), null, null),
+          new Finish("tool-calls", null, "tool_calls", null, null, null)));
+      return null;
+    });
+  }
 
   @Test
   @Disabled("needs: ai/src/protocols/openai-chat.ts (route/client, route/transport, ai test lib, providers unported)")
@@ -447,9 +632,18 @@ class OpenAIChatTest {
   void case088() {}
 
   @Test
-  @Disabled("needs: ai/src/protocols/openai-chat.ts (route/client, route/transport, ai test lib, providers unported)")
   @DisplayName("OpenAI Chat route > fails HTTP provider errors before stream parsing")
-  void case089() {}
+  void case089() {
+    Effect.testEffect(Http.fixedResponse(
+        "{\"error\":{\"message\":\"Bad request\",\"type\":\"invalid_request_error\"}}",
+        new Http.Init(400, Map.of("content-type", "application/json")))).effect(() -> {
+      AIError error = failureOf(AIService.TAG.use(ai -> ai.generate().apply(request(), null)));
+
+      expect(error.reason()._tag()).toBe("InvalidRequest");
+      expect(error.getMessage()).toBe("Bad request");
+      return null;
+    });
+  }
 
   @Test
   @Disabled("needs: ai/src/protocols/openai-chat.ts (route/client, route/transport, ai test lib, providers unported)")

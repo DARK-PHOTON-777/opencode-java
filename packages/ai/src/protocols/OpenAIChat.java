@@ -1193,7 +1193,7 @@ public final class OpenAIChat {
                 detail = Shared.contentFilterCategory(obj(obj(choice, "delta"), "copilot_annotations"),
                         obj(choice, "content_filter_results"));
             }
-            finish = new FinishDetails(reason, nativeFinish != null ? nativeFinish.asText() : raw, detail);
+            finish = new FinishDetails(reason, detail, nativeFinish != null ? nativeFinish.asText() : raw);
         } else {
             finish = state.finish;
         }
@@ -1460,7 +1460,7 @@ public final class OpenAIChat {
 
     /** Protocol definition: body lowering, then the stream state machine over SSE frames. */
     public static final Protocol.Definition<ObjectNode, String, String, ParserState> protocol =
-            new Protocol.Definition<>(
+            Protocol.make(new Protocol.Definition<>(
                     ADAPTER,
                     request -> Effect.<ObjectNode, AIError>sync(() -> fromRequest(request, null)),
                     new Protocol.ProtocolStream<String, String, ParserState>(
@@ -1473,7 +1473,7 @@ public final class OpenAIChat {
                     null,
                     null,
                     null,
-                    null);
+                    null));
 
     /** The Chat Completions API, which any host binds with its own base URL and auth. */
     public static final Api.Http api = Api.http(new Api.HttpInput(
