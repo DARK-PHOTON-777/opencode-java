@@ -15,7 +15,8 @@ It runs a local coding agent from a terminal against any OpenAI-compatible endpo
 | `packages/cli` | The CLI (`opencode.cli.Main`) |
 | `packages/tools` | Java-native tools (read/write/edit/grep/glob/shell/skill), config and skill scanning; no upstream counterpart |
 | `examples/` | Sample `opencode.json` and a sample skill |
-| `scripts/` | `fetch-deps.sh`, `ci.sh`, `run.sh`, `package.sh` |
+| `scripts/` | `fetch-deps.sh`, `ci.sh`, `run.sh`, `package.sh` (Linux/macOS) |
+| `scripts/windows/` | PowerShell equivalents: `fetch-deps.ps1`, `ci.ps1`, `run.ps1`, `package.ps1` |
 | `port/`, `PORT_STATUS.md` | Port manifests and per-file status |
 
 ## Option A: build inside the devcontainer (dev machine)
@@ -43,6 +44,19 @@ Copy `dist/` to the target machine (needs only `java` 21 on PATH) and run:
 dist/opencode --dir /path/to/project
 # or: java -cp "dist/opencode.jar:dist/lib/*" opencode.cli.Main --dir .
 ```
+
+### Building on Windows
+
+Needs only JDK 21 (`java`, `javac`, `jar` on PATH) and PowerShell 5.1+; no bash. The scripts in `scripts/windows/`
+mirror the Linux ones in `scripts/`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\windows\package.ps1   # -> dist\opencode.jar, dist\lib\*.jar, dist\opencode.cmd
+dist\opencode.cmd --dir C:\path\to\project
+```
+
+Also: `fetch-deps.ps1`, `run.ps1` (run from source), `ci.ps1` (compile + all tests). `package.sh` on Linux also emits
+`dist/opencode.cmd`, so a bundle built on either OS runs on both.
 
 Without the bundle, from the repo: `bash scripts/run.sh --dir . -p "hello"` (compiles to `out/` on first run).
 
