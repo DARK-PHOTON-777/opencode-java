@@ -22,3 +22,6 @@ secrets/
 *.log
 dist/
 out-dist/
+
+# nettest reports
+http-probe-report*.txt
