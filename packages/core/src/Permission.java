@@ -192,6 +192,60 @@ public final class Permission {
         Evaluator NONE = event -> event;
     }
 
+    /**
+     * Upstream {@code Machines.Service.caseInsensitive}: whether a paired machine's file paths ignore case, as its
+     * worker reported it. Returns null when the machine is unknown (upstream {@code undefined}).
+     */
+    @FunctionalInterface
+    public interface Machines {
+        Boolean caseInsensitive(String machine);
+    }
+
+    /**
+     * In-memory {@link Machines}: each machine's reported OS case-sensitivity. A report is kept across disconnects, as
+     * upstream keeps the value of a machine that drops its connection.
+     */
+    public static final class MemoryMachines implements Machines {
+        private final Map<String, Boolean> rows = new HashMap<>();
+
+        public synchronized MemoryMachines report(String machine, boolean caseInsensitive) {
+            rows.put(machine, caseInsensitive);
+            return this;
+        }
+
+        @Override
+        public synchronized Boolean caseInsensitive(String machine) {
+            return rows.get(machine);
+        }
+    }
+
+    /**
+     * Upstream {@code Permission.evaluateOptions}, narrowed: the Location's local case rule and the paired machines'
+     * rule. Null when both are unset (upstream {@code undefined}).
+     */
+    public static Policy.EvaluateOptions evaluateOptions(Boolean caseInsensitive, Machines machines) {
+        if (caseInsensitive == null && machines == null) return null;
+        return new Policy.EvaluateOptions(caseInsensitive, machines == null ? null : machines::caseInsensitive);
+    }
+
+    /**
+     * Upstream {@code experimental.tool.auto} plugin hook (a managed-policy statement in upstream): a request it returns
+     * true for needs a fresh decision every time. It is asked, never saved, and never settled by saved approvals.
+     */
+    @FunctionalInterface
+    public interface ToolAutoHook {
+        boolean requiresFreshDecision(AssertInput input);
+    }
+
+    /**
+     * Upstream {@code experimental.permission.save} plugin hook: a request it returns true for is not saved by "Allow
+     * always", and saved approvals are not replayed for it.
+     */
+    @FunctionalInterface
+    public interface SaveHook {
+        boolean saveDenied(AssertInput input);
+    }
+
     /** The result of {@link Service#ask}. */
     public record AskResult(String id, String effect) {}
 
@@ -275,6 +329,9 @@ public final class Permission {
         private final Evaluator hooks;
         private final Supplier<List<Rule>> unattended;
         private volatile Asker asker;
+        private volatile Policy.EvaluateOptions options;
+        private volatile ToolAutoHook toolAuto;
+        private volatile SaveHook saveHook;
         private final Map<String, Pending> pending = new LinkedHashMap<>();
         private final Map<String, String> parents = new HashMap<>();
         private boolean closed;
@@ -310,6 +367,21 @@ public final class Permission {
 
         public void setAsker(Asker asker) {
             this.asker = asker;
+        }
+
+        /** Case options for every evaluation (see {@link #evaluateOptions}); null keeps the host-OS defaults. */
+        public void setEvaluateOptions(Policy.EvaluateOptions options) {
+            this.options = options;
+        }
+
+        /** The optional {@code experimental.tool.auto} hook; null = none. */
+        public void setToolAutoHook(ToolAutoHook hook) {
+            this.toolAuto = hook;
+        }
+
+        /** The optional {@code experimental.permission.save} hook; null = none. */
+        public void setSaveHook(SaveHook hook) {
+            this.saveHook = hook;
         }
 
         /** Upstream {@code close}: rejects every pending request with {@link DeclinedError}. */
@@ -356,13 +428,22 @@ public final class Permission {
             return source;
         }
 
-        /** Upstream {@code evaluateInput}: the decision for an input, with the policy that produced it. */
-        private record Evaluation(String effect, String message, Policy.Value policy, List<String> save) {}
+        /**
+         * Upstream {@code evaluateInput}: the decision for an input, with the policy that produced it. {@code required}
+         * marks an ask that must be answered by a person: it is never saved or auto-settled (upstream metadata
+         * {@code required: true}).
+         */
+        private record Evaluation(String effect, String message, Policy.Value policy, List<String> save, boolean required) {
+            Evaluation(String effect, String message, Policy.Value policy, List<String> save) {
+                this(effect, message, policy, save, false);
+            }
+        }
 
         private Policy.Value configured(String sessionID, String agentID) {
             SessionEntry session = sessions.get(sessionID);
             if (session == null) throw new Eff.Failed(new SessionNotFound(sessionID));
-            String agent = agentID != null ? agentID : session.agent();
+            // A Session without an agent uses the primary default agent (upstream resolve(undefined)).
+            String agent = agentID != null ? agentID : session.agent() != null ? session.agent() : AgentInfo.DEFAULT_ID;
             List<Rule> agentRules = agent == null ? null : agents.permissions(agent);
             List<Rule> base = agentRules != null ? agentRules : List.of(new Rule("*", "*", "deny"));
             List<Rule> own = session.permissions() != null ? session.permissions() : List.of();
@@ -391,12 +472,17 @@ public final class Permission {
         }
 
         private Evaluation evaluateInput(AssertInput input) {
+            Policy.EvaluateOptions opts = options;
             Policy.Value base = configured(input.sessionID(), input.agent());
             List<String> resources = input.resources();
-            if (Policy.evaluateAll(base, input.action(), resources, null).equals("deny"))
+            if (Policy.evaluateAll(base, input.action(), resources, opts).equals("deny"))
                 return new Evaluation("deny", null, base, null);
-            Policy.Value effective = Policy.fallback(base, savedPolicy());
-            String effect = Policy.evaluateAll(effective, input.action(), resources, null);
+            // experimental.tool.auto: the request needs a fresh decision; it is asked and never saved or settled by saved approvals.
+            boolean autoAsk = toolAuto != null && toolAuto.requiresFreshDecision(input);
+            // experimental.permission.save: no saving, and no saved approvals replayed for this request.
+            boolean saveDenied = saveHook != null && saveHook.saveDenied(input);
+            Policy.Value effective = saveDenied ? base : Policy.fallback(base, savedPolicy());
+            String effect = Policy.evaluateAll(effective, input.action(), resources, opts);
             EvaluateEvent event = new EvaluateEvent();
             event.sessionID = input.sessionID();
             event.agent = input.agent();
@@ -406,16 +492,21 @@ public final class Permission {
             event.source = row(sourceOf(input));
             event.effect = effect;
             event = hooks.evaluate(event);
+            List<String> save = saveDenied ? null : input.save();
             List<Rule> unattendedRules = unattended.get();
+            if (autoAsk && !"deny".equals(event.effect)) {
+                if (unattendedRules == null) return new Evaluation("ask", event.message, effective, null, true);
+                return new Evaluation("deny", unanswerable(input.action()), effective, null);
+            }
             if (!"ask".equals(event.effect) || unattendedRules == null) {
-                return new Evaluation(event.effect, event.message, effective, input.save());
+                return new Evaluation(event.effect, event.message, effective, save);
             }
             // An evaluate hook downgraded allow to ask: unattended rules must explicitly allow the request.
             Policy.Value settled = "ask".equals(effect)
                     ? Policy.override(effective, unattendedRules)
                     : Policy.fromRules(unattendedRules);
             if (("ask".equals(effect) || !resources.isEmpty())
-                    && Policy.evaluateAll(settled, input.action(), resources, null).equals("allow"))
+                    && Policy.evaluateAll(settled, input.action(), resources, opts).equals("allow"))
                 return new Evaluation("allow", null, effective, null);
             return new Evaluation("deny", unanswerable(input.action()), effective, null);
         }
@@ -443,6 +534,11 @@ public final class Permission {
 
         private opencode.schema.Permission.Request request(AssertInput input, Evaluation result) {
             Map<String, Object> base = input.metadata() == null ? null : withoutNulls(input.metadata());
+            if (result.required()) {
+                // Upstream: a required ask carries metadata.required = true.
+                base = new LinkedHashMap<>(base == null ? Map.of() : base);
+                base.put("required", true);
+            }
             return new opencode.schema.Permission.Request(
                     input.id() != null ? input.id() : newID(),
                     input.sessionID(),

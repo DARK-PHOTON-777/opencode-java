@@ -19,8 +19,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Port of core/test/permission.test.ts. Cases that need paired machines, the managed policy layer, the default agent
- * catalogue, the shell scanner or the experimental hooks are {@code @Disabled} with the reason.
+ * Port of core/test/permission.test.ts. Cases that need the machine connect lifecycle, the managed policy layer (config
+ * policy statements), or the shell scanner are {@code @Disabled} with the reason.
  */
 final class PermissionTest {
     static final String SESSION = "ses_test";
@@ -215,9 +215,30 @@ final class PermissionTest {
     }
 
     @Test
-    @Disabled("needs: paired machines (machine-prefixed resources such as gpu:/work/a and machine case rules), not ported")
     @DisplayName("matches machine paths with the same rules as local paths")
-    void machinePaths() {}
+    void machinePaths() {
+        expect(Permission.evaluate("read", "gpu:/work/a", allowRead("*")).effect()).toBe("allow");
+        expect(Permission.evaluate("read", "gpu:/work/a", allowRead("**/work/*")).effect()).toBe("allow");
+        expect(Permission.evaluate("read", "gpu:/work/a", allowRead("gpu:/work/*")).effect()).toBe("allow");
+        expect(Permission.evaluate("read", "gpu:/work/a", allowRead("gpu:*")).effect()).toBe("allow");
+        expect(Permission.evaluate("read", "cpu:/work/a", allowRead("gpu:/work/*")).effect()).toBe("ask");
+        expect(Permission.evaluate("read", "/work/a", allowRead("gpu:/work/*")).effect()).toBe("ask");
+        // The machine's name follows the same letter-case rule as the rest of a file rule.
+        expect(Permission.evaluate("read", "gpu:/work/a", allowRead("GPU:/work/*")).effect())
+                .toBe(isDarwinOrWindows() ? "allow" : "ask");
+        // A bare deny still reaches every machine.
+        expect(Permission.evaluate("edit", "gpu:/work/a", List.of(rule("*", "*", "deny"))).effect()).toBe("deny");
+        // Local paths, drive letters included, match as before, and resources that are not files are untouched.
+        expect(Permission.evaluate("read", "/work/a", allowRead("*")).effect()).toBe("allow");
+        expect(Permission.evaluate("read", "C:/work/a", allowRead("*")).effect()).toBe("allow");
+        expect(Permission.evaluate("read", "C:\\work\\a", allowRead("C:/work/*")).effect()).toBe("allow");
+        expect(Permission.evaluate("read", "C:/work/a", allowRead("**/work/*")).effect()).toBe("allow");
+        expect(Permission.evaluate("shell", "gpu:/bin/x", List.of(rule("shell", "*", "allow"))).effect()).toBe("allow");
+    }
+
+    static List<Rule> allowRead(String resource) {
+        return List.of(rule("read", resource, "allow"));
+    }
 
     @Test
     @DisplayName("matches file rules without case where file systems ignore it by default")
@@ -248,64 +269,182 @@ final class PermissionTest {
     }
 
     @Test
-    @Disabled("needs: paired machines (a Windows machine's hello and its file rules), not ported")
     @DisplayName("matches a Windows machine's file rules without case on any server")
-    void windowsMachineRules() {}
+    void windowsMachineRules() {
+        List<Rule> rules = List.of(
+                rule("*", "*", "allow"),
+                rule("read", "win:C:/Windows/*", "deny"),
+                rule("read", "win://server/share/*", "deny"),
+                rule("read", "gpu:/work/*", "deny"));
+        expect(Permission.evaluate("read", "win:c:/windows/win.ini", rules).effect()).toBe("deny");
+        expect(Permission.evaluate("read", "win://SERVER/Share/x", rules).effect()).toBe("deny");
+        expect(Permission.evaluate("read", "win:\\\\SERVER\\Share\\x", rules).effect()).toBe("deny");
+        // Local Windows paths match case-insensitively on any server platform.
+        List<Rule> localWinRules = List.of(
+                rule("*", "*", "allow"),
+                rule("read", "C:/Users/Alice/*", "deny"),
+                rule("read", "//server/share/*", "deny"));
+        expect(Permission.evaluate("read", "c:/users/alice/secret.txt", localWinRules).effect()).toBe("deny");
+        expect(Permission.evaluate("read", "C:\\USERS\\ALICE\\secret.txt", localWinRules).effect()).toBe("deny");
+        expect(Permission.evaluate("read", "//SERVER/Share/x", localWinRules).effect()).toBe("deny");
+        expect(Permission.evaluate("read", "\\\\SERVER\\Share\\x", localWinRules).effect()).toBe("deny");
+        // A POSIX machine's paths keep their case where this server's files do.
+        expect(Permission.evaluate("read", "gpu:/WORK/a", rules).effect())
+                .toBe(isDarwinOrWindows() ? "deny" : "allow");
+        // POSIX workspace sandboxes stay case-sensitive on every host; Windows sandboxes ignore case.
+        for (String action : List.of("read", "edit", "external_directory")) {
+            List<Rule> sandboxAllow = List.of(rule(action, "wrk_abc:/workspace/secret/*", "allow"));
+            expect(Permission.evaluate(action, "wrk_abc:/workspace/secret/file", sandboxAllow).effect()).toBe("allow");
+            expect(Permission.evaluate(action, "wrk_abc:/workspace/Secret/file", sandboxAllow).effect()).toBe("ask");
+        }
+        expect(Permission.evaluate("read", "wrk_abc:c:/windows/win.ini",
+                List.of(rule("read", "wrk_abc:C:/Windows/*", "deny"))).effect()).toBe("deny");
+
+        Policy.Value unprefixed = Policy.fromRules(List.of(rule("read", "src/secret.ts", "deny")));
+        expect(List.of(
+                Policy.evaluate(unprefixed, "read", "src/SECRET.ts", new Policy.EvaluateOptions(false, null)).effect(),
+                Policy.evaluate(unprefixed, "read", "src/SECRET.ts", new Policy.EvaluateOptions(true, null)).effect()))
+                .toEqual(List.of("ask", "deny"));
+
+        Policy.Value machineRules = Policy.fromRules(List.of(
+                rule("read", "mac:/Users/x/.ssh/*", "deny"),
+                rule("read", "box:/work/src/*", "deny"),
+                rule("read", "box:/work/src/public/*", "allow"),
+                rule("read", "mac:v2/public/*", "allow")));
+        Policy.EvaluateOptions machineOptions = new Policy.EvaluateOptions(false,
+                machine -> "mac".equals(machine) ? Boolean.TRUE : "box".equals(machine) ? Boolean.FALSE : null);
+        expect(List.of(
+                Policy.evaluate(machineRules, "read", "mac:/Users/x/.SSH/id_rsa", machineOptions).effect(),
+                Policy.evaluate(machineRules, "read", "box:/work/src/PUBLIC/secret.md", machineOptions).effect(),
+                Policy.evaluate(machineRules, "read", "mac:v2/PUBLIC/secret.ts", machineOptions).effect()))
+                .toEqual(List.of("deny", "deny", "ask"));
+        expect(List.of(
+                Policy.ignoresCase("read", "mac:*", machineOptions),
+                Policy.ignoresCase("read", "box:*", machineOptions),
+                Policy.ignoresCase("read", "unknown:/work/a", machineOptions)))
+                .toEqual(List.of(true, false, false));
+    }
 
     @Test
-    @Disabled("needs: paired machines (each machine's OS case-sensitivity reported on connect), not ported")
+    @Disabled("needs: Machines.Service (machine add, connect, cut) with the machine-worker fixture, and Environment.workspace options; the rule half is Permission.MemoryMachines/evaluateOptions")
     @DisplayName("uses each paired machine's reported OS case-sensitivity across connects and transient disconnects")
     void machineCaseSensitivity() {}
 
     @Test
-    @Disabled("needs: paired machines (machine-specific gpu:* rules), not ported")
     @DisplayName("asks for machine-specific read rules")
-    void askMachineRead() {}
+    void askMachineRead() throws Exception {
+        askMachine("read");
+    }
 
     @Test
-    @Disabled("needs: paired machines (machine-specific gpu:* rules), not ported")
     @DisplayName("asks for machine-specific edit rules")
-    void askMachineEdit() {}
+    void askMachineEdit() throws Exception {
+        askMachine("edit");
+    }
 
     @Test
-    @Disabled("needs: paired machines (machine-specific gpu:* rules), not ported")
     @DisplayName("asks for machine-specific external_directory rules")
-    void askMachineExternal() {}
+    void askMachineExternal() throws Exception {
+        askMachine("external_directory");
+    }
 
     @Test
-    @Disabled("needs: paired machines (machine-specific gpu:* rules), not ported")
     @DisplayName("refuses machine-specific read rules")
-    void refuseMachineRead() {}
+    void refuseMachineRead() {
+        refuseMachine("read");
+    }
 
     @Test
-    @Disabled("needs: paired machines (machine-specific gpu:* rules), not ported")
     @DisplayName("refuses machine-specific edit rules")
-    void refuseMachineEdit() {}
+    void refuseMachineEdit() {
+        refuseMachine("edit");
+    }
 
     @Test
-    @Disabled("needs: paired machines (machine-specific gpu:* rules), not ported")
     @DisplayName("refuses machine-specific external_directory rules")
-    void refuseMachineExternal() {}
+    void refuseMachineExternal() {
+        refuseMachine("external_directory");
+    }
+
+    /** Upstream {@code asks for machine-specific ${action} rules}. */
+    void askMachine(String action) throws Exception {
+        setRules(withDefaults(rule(action, "gpu:*", "ask")));
+        CompletableFuture<Exit<Void, Object>> fiber = asyncAssert(engine.assertPermission(assertion("per_test", action, List.of("gpu:/work/a"))));
+        waitUntil(() -> engine.list().size() == 1);
+        opencode.schema.Permission.Request request = engine.list().get(0);
+        expect(request.resources()).toEqual(List.of("gpu:/work/a"));
+        expect(engine.list().size()).toBe(1);
+        engine.replyNow(request.id(), "once", null);
+        expect(fiber.get(5, TimeUnit.SECONDS)).toBeInstanceOf(Exit.Success.class);
+    }
+
+    /** Upstream {@code refuses machine-specific ${action} rules}. */
+    void refuseMachine(String action) {
+        setRules(withDefaults(rule(action, "gpu:*", "deny")));
+        expect(T.fail(engine.assertPermission(assertion("per_test", action, List.of("gpu:/work/a")))))
+                .toBeInstanceOf(Permission.BlockedError.class);
+        expect(engine.list()).toEqual(List.of());
+    }
+
+    /** The default agent rules followed by {@code extra}, as upstream's {@code ...Agent.Info.default(...).permissions}. */
+    static List<Rule> withDefaults(Rule... extra) {
+        List<Rule> out = new ArrayList<>(AgentInfo.defaultFor("test").permissions());
+        out.addAll(List.of(extra));
+        return out;
+    }
 
     @Test
-    @Disabled("needs: the default agent permission catalogue (Agent.Info.default) and paired machine paths, not ported")
     @DisplayName("applies default environment-file exceptions equally to local and machine paths")
-    void defaultEnvironmentExceptions() {}
+    void defaultEnvironmentExceptions() {
+        setRules(AgentInfo.defaultFor("test").permissions());
+        for (String prefix : List.of("", "gpu:/work/")) {
+            expect(T.run(engine.ask(assertion("per_test", "read", List.of(prefix + ".env.production")))))
+                    .toEqual(new Permission.AskResult("per_test", "ask"));
+            engine.replyNow("per_test", "once", null);
+            expect(T.run(engine.ask(assertion("per_test", "read", List.of(prefix + ".env.example")))))
+                    .toEqual(new Permission.AskResult("per_test", "allow"));
+        }
+        expect(engine.list()).toEqual(List.of());
+    }
 
     @Test
-    @Disabled("needs: the default agent permission catalogue (Agent.Info.default) and paired machine paths, not ported")
     @DisplayName("preserves global edit asks and denies")
-    void preserveGlobalEdit() {}
+    void preserveGlobalEdit() throws Exception {
+        preserveGlobal("edit", "gpu:/work/a");
+    }
 
     @Test
-    @Disabled("needs: the default agent permission catalogue (Agent.Info.default), not ported")
     @DisplayName("preserves global shell asks and denies")
-    void preserveGlobalShell() {}
+    void preserveGlobalShell() throws Exception {
+        preserveGlobal("shell", "pwd");
+    }
+
+    /** Upstream {@code preserves global ${action} asks and denies}. */
+    void preserveGlobal(String action, String resource) throws Exception {
+        setRules(withDefaults(rule(action, "*", "ask")));
+        CompletableFuture<Exit<Void, Object>> fiber = asyncAssert(engine.assertPermission(assertion("per_test", action, List.of(resource))));
+        waitUntil(() -> engine.list().size() == 1);
+        opencode.schema.Permission.Request request = engine.list().get(0);
+        expect(request.action()).toBe(action);
+        engine.replyNow(request.id(), "once", null);
+        expect(fiber.get(5, TimeUnit.SECONDS)).toBeInstanceOf(Exit.Success.class);
+        setRules(List.of(rule(action, "*", "deny")));
+        expect(T.fail(engine.assertPermission(assertion("per_test", action, List.of(resource)))))
+                .toBeInstanceOf(Permission.BlockedError.class);
+    }
 
     @Test
-    @Disabled("needs: paired machines (gpu:/work/a saved broad approvals), not ported")
     @DisplayName("applies saved broad approvals to machine paths with normal configured deny precedence")
-    void savedMachineApprovals() {}
+    void savedMachineApprovals() {
+        setRules(List.of(rule("read", "gpu:*", "ask")));
+        saved.add("global", "read", List.of("*"));
+        expect(T.run(engine.ask(assertion("per_test", "read", List.of("gpu:/work/a")))))
+                .toEqual(new Permission.AskResult("per_test", "allow"));
+        setRules(List.of(rule("read", "gpu:*", "deny")));
+        expect(T.run(engine.ask(assertion("per_test", "read", List.of("gpu:/work/a")))))
+                .toEqual(new Permission.AskResult("per_test", "deny"));
+        expect(engine.list()).toEqual(List.of());
+    }
 
     // ------------------------------------------------------------------ Permission service
 
@@ -320,9 +459,14 @@ final class PermissionTest {
     }
 
     @Test
-    @Disabled("needs: the Agent service's primary default agent (build) for a Session without an agent, not ported")
     @DisplayName("uses build permissions when the Session agent is omitted")
-    void buildFallback() {}
+    void buildFallback() {
+        sessions.put(SESSION, null, List.of());
+        agents.put(AgentInfo.DEFAULT_ID, List.of(rule("custom", "*", "allow")));
+        expect(T.run(engine.ask(assertion("per_test", "custom", List.of("*")))))
+                .toEqual(new Permission.AskResult("per_test", "allow"));
+        expect(engine.list()).toEqual(List.of());
+    }
 
     @Test
     @DisplayName("denies omitted-agent permissions when no primary default agent exists")
@@ -645,12 +789,12 @@ final class PermissionTest {
     void shellScannerImpact() {}
 
     @Test
-    @Disabled("needs: experimental plugin hooks (experimental.tool.auto), not ported")
+    @Disabled("needs: config policy statements (tool.use, experimental.tool.auto via setPolicies/ManagedPolicy), not ported; the hook seam is Permission.ToolAutoHook")
     @DisplayName("experimental.tool.auto deny requires a fresh decision and cannot be saved or auto-settled")
     void experimentalToolAuto() {}
 
     @Test
-    @Disabled("needs: experimental plugin hooks (experimental.permission.save), not ported")
+    @Disabled("needs: config policy statements (experimental.permission.save via setPolicies/ManagedPolicy), not ported; the hook seam is Permission.SaveHook")
     @DisplayName("experimental.permission.save deny blocks saving and saved replays without prompting allowed tools")
     void experimentalPermissionSave() {}
 }
