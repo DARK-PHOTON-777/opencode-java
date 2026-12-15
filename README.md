@@ -19,6 +19,14 @@ It runs a local coding agent from a terminal against any OpenAI-compatible endpo
 | `scripts/windows/` | PowerShell equivalents: `fetch-deps.ps1`, `ci.ps1`, `run.ps1`, `package.ps1` |
 | `port/`, `PORT_STATUS.md` | Port manifests and per-file status |
 
+## Corporate networks (proxy / TLS inspection)
+
+On startup the CLI turns on `java.net.useSystemProxies` (so the OS proxy settings are used, like a browser) and, on
+Windows, uses the Windows certificate store as the trust store (`Windows-ROOT`) so TLS-inspecting proxies such as
+Zscaler work. Certificate verification stays on. Explicit `-Dhttps.proxyHost`, `-Djavax.net.ssl.trustStore` or
+`-Djava.net.useSystemProxies` settings win; disable all of it with `-Dopencode.net.defaults=false` or
+`OPENCODE_NET_DEFAULTS=false`. See `effect4j/src/effect4j/NetDefaults.java`.
+
 ## Option A: build inside the devcontainer (dev machine)
 
 ```bash

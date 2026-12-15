@@ -61,6 +61,8 @@ public final class Main {
             + "answers concise.";
 
     public static void main(String[] args) {
+        // Before any HTTP client exists: honour system proxies and the Windows trust store (corporate networks).
+        effect4j.NetDefaults.apply();
         System.exit(run(args, System.in, System.out, System.err, true));
     }
 

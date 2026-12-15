@@ -7,6 +7,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -17,7 +18,18 @@ public final class JdkHttpClient implements Http.Client {
     /** Headers {@code java.net.http} sets itself and rejects from callers. */
     private static final Set<String> RESTRICTED = Set.of("content-length", "host", "connection", "upgrade", "expect");
 
-    private final HttpClient client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+    static {
+        // System proxies + the Windows trust store must be set before the first HttpClient is built.
+        NetDefaults.apply();
+    }
+
+    /** Fail a dead connect (proxy-only egress, dropped packets) in seconds instead of the OS default of minutes. */
+    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(30);
+
+    private final HttpClient client = HttpClient.newBuilder()
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .connectTimeout(CONNECT_TIMEOUT)
+            .build();
 
     @Override
     public Http.Response execute(Http.Request request) throws Http.TransportException {
